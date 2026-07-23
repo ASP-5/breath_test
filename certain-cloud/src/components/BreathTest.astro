@@ -17,53 +17,27 @@ import Safety from './Safety.astro';
 
   <Safety />
 
-  <!-- The two holds — one card -->
+  <!-- Single orb — switches from inhale to exhale -->
   <div class="tests">
     <div class="card tests__card">
-      <section class="test" data-test="1">
+      <section class="test" id="holdSection">
         <header class="test__head">
-          <span class="eyebrow">Hold 1</span>
-          <span class="chip"><span class="dot" style="background:var(--full)" aria-hidden="true"></span>Full inhale</span>
+          <span class="eyebrow" id="hStep">Hold 1</span>
+          <span class="chip"><span class="dot" id="hDot" style="background:var(--full)" aria-hidden="true"></span><span id="hType">Full inhale</span></span>
         </header>
-        <h2 class="display-md test__title">Inhale fully, then hold</h2>
-        <p class="test__how">
+        <h2 class="display-md test__title" id="hTitle">Inhale fully, then hold</h2>
+        <p class="test__how" id="hHow">
           Relax for a minute. Take a few calm breaths, then one deep breath in. Press
           <strong>Start</strong> as you begin holding and <strong>Stop</strong> the instant you breathe out.
         </p>
-        <div class="hold" id="hold1">
-          <div class="hold__orb" id="orb1">
-            <div class="hold__ring" id="ring1"></div>
-            <div class="hold__glow" id="glow1"></div>
-            <button class="hold__btn" id="btn1" type="button">Start</button>
+        <div class="hold">
+          <div class="hold__orb" id="orb">
+            <div class="hold__ring" id="ring"></div>
+            <div class="hold__glow" id="glow"></div>
+            <button class="hold__btn" id="holdBtn" type="button">Start</button>
           </div>
         </div>
-        <div class="test__phase" id="phase1">Ready</div>
-      </section>
-
-      <div class="tests__sep" id="sep" aria-hidden="true">
-        <div class="tests__step-num">1</div>
-        <span class="tests__step-bar"></span>
-        <div class="tests__step-num">2</div>
-      </div>
-
-      <section class="test" data-test="2">
-        <header class="test__head">
-          <span class="eyebrow">Hold 2</span>
-          <span class="chip"><span class="dot" style="background:var(--empty)" aria-hidden="true"></span>Empty exhale</span>
-        </header>
-        <h2 class="display-md test__title">Exhale fully, then hold</h2>
-        <p class="test__how">
-          Rest at least two minutes after Hold 1. Breathe normally, exhale fully — push the air out —
-          then press <strong>Start</strong> with empty lungs. This is much harder; expect a far shorter time.
-        </p>
-        <div class="hold" id="hold2">
-          <div class="hold__orb" id="orb2">
-            <div class="hold__ring" id="ring2"></div>
-            <div class="hold__glow" id="glow2"></div>
-            <button class="hold__btn" id="btn2" type="button">Start</button>
-          </div>
-        </div>
-        <div class="test__phase" id="phase2">Complete Hold 1 first</div>
+        <div class="test__phase" id="phase">Ready</div>
       </section>
     </div>
   </div>
@@ -157,22 +131,6 @@ import Safety from './Safety.astro';
   .tests { display: grid; grid-template-columns: 1fr; }
   .tests__card { padding: 0; overflow: hidden; }
   .test { padding: 24px; display: flex; flex-direction: column; background: none; }
-  .tests__sep {
-    display: flex; align-items: center; gap: 12px;
-    padding: 4px 24px;
-    background: var(--color-canvas-soft);
-    border-block: 1px solid var(--color-hairline);
-  }
-  .tests__step-num {
-    width: 22px; height: 22px; border-radius: 50%;
-    display: grid; place-items: center;
-    font-size: 11px; font-weight: 600; font-family: var(--font-mono);
-    background: var(--color-hairline); color: var(--color-mute);
-    flex: none;
-  }
-  .tests__step-bar {
-    flex: 1; height: 1px; background: var(--color-hairline);
-  }
   .test__head { display: flex; align-items: center; justify-content: space-between; }
   .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--color-body); }
   .test__title { margin: 12px 0 8px; }
@@ -307,14 +265,12 @@ import Safety from './Safety.astro';
   .verdict { font-size: 14.5px; color: var(--color-body); line-height: 1.7; margin: 0; }
   .verdict b { color: var(--color-ink); font-weight: 600; }
 
-  .tool.is-live .test:not(.is-active),
-  .tool.is-live .tests__sep { filter: blur(3px); pointer-events: none; }
   .tool.is-live .agerow,
   .tool.is-live :global(.safety),
   .tool.is-live .tests__foot,
   .tool.is-live .summary { filter: blur(3px); pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .tool .test, .tool .tests__sep, .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
+    .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
   }
 
   @media (max-width: 720px) {
@@ -492,25 +448,22 @@ import Safety from './Safety.astro';
   function clearRest() {
     if (restTimer) { clearInterval(restTimer); restTimer = null; }
     restRemaining = 0;
-    const btn2 = $('btn2') as HTMLButtonElement;
-    btn2.disabled = false;
-    $('phase2').textContent = 'Ready';
-    $('phase2').className = 'test__phase';
+    if (state.attempts.some((a: Attempt) => a.test === 1)) {
+      setHoldUI(2);
+      phaseEl.textContent = 'Ready';
+    }
   }
 
   function startRestCountdown() {
-    clearRest();
     restRemaining = 120;
-    const btn2 = $('btn2') as HTMLButtonElement;
-    btn2.disabled = true;
-    const phase2 = $('phase2');
-    phase2.className = 'test__phase is-live';
-    phase2.innerHTML = 'Rest <strong>2:00</strong> — <a href="#" id="skipRest">skip</a>';
+    btn.disabled = true;
+    phaseEl.className = 'test__phase is-live';
+    phaseEl.innerHTML = 'Rest <strong>2:00</strong> — <a href="#" id="skipRest">skip</a>';
     restTimer = setInterval(() => {
       if (--restRemaining <= 0) { clearRest(); return; }
       const m = Math.floor(restRemaining / 60);
       const s = restRemaining % 60;
-      phase2.innerHTML = `Rest <strong>${m}:${String(s).padStart(2, '0')}</strong> — <a href="#" id="skipRest">skip</a>`;
+      phaseEl.innerHTML = `Rest <strong>${m}:${String(s).padStart(2, '0')}</strong> — <a href="#" id="skipRest">skip</a>`;
     }, 1000);
   }
 
@@ -580,102 +533,107 @@ import Safety from './Safety.astro';
     oscillator = null; gainNode = null; audioCtx = null;
   }
 
-  /* ---------- timers (hidden — orb + phase only) ---------- */
-  function renderOrb(test: 1 | 2, secs: number) {
-    const orb = $('orb' + test);
-    const ring = $('ring' + test);
-    const glow = $('glow' + test);
+  /* ---------- single-orb timer (inhale → rest → exhale) ---------- */
+  let holdType: 1 | 2 = 1;
+  let t0: number | null = null;
+  let raf = 0;
+  const btn = $('holdBtn') as HTMLButtonElement;
+  const orbEl = $('orb');
+  const phaseEl = $('phase');
+
+  function renderOrb(secs: number) {
+    const ring = $('ring');
+    const glow = $('glow');
     const c = orbColor(secs);
-    orb.style.background = `radial-gradient(circle at 35% 35%, ${c.bg}, rgba(0,0,0,0.25))`;
+    orbEl.style.background = `radial-gradient(circle at 35% 35%, ${c.bg}, rgba(0,0,0,0.25))`;
     ring.style.borderColor = c.glow;
     glow.style.background = c.glow;
     glow.classList.toggle('is-visible', secs > 8);
   }
 
-  function resetOrb(test: 1 | 2) {
-    const orb = $('orb' + test);
-    const ring = $('ring' + test);
-    const glow = $('glow' + test);
-    orb.style.background = 'radial-gradient(circle at 35% 35%, #e8e8e5, #c8c8c5)';
-    orb.classList.remove('is-live');
-    ring.style.borderColor = 'transparent';
-    glow.classList.remove('is-visible');
-    glow.style.background = 'transparent';
+  function resetOrb() {
+    orbEl.style.background = 'radial-gradient(circle at 35% 35%, #e8e8e5, #c8c8c5)';
+    orbEl.classList.remove('is-live');
+    $('ring').style.borderColor = 'transparent';
+    $('glow').classList.remove('is-visible');
+    $('glow').style.background = 'transparent';
   }
 
-  const timers: { stop: (save: boolean) => void; isRunning: () => boolean }[] = [];
+  function setHoldUI(test: 1 | 2) {
+    holdType = test;
+    const is1 = test === 1;
+    $('hStep').textContent = is1 ? 'Hold 1' : 'Hold 2';
+    $('hType').textContent = is1 ? 'Full inhale' : 'Empty exhale';
+    $('hDot').style.background = is1 ? 'var(--full)' : 'var(--empty)';
+    $('hTitle').textContent = is1 ? 'Inhale fully, then hold' : 'Exhale fully, then hold';
+    $('hHow').innerHTML = is1
+      ? 'Relax for a minute. Take a few calm breaths, then one deep breath in. Press <strong>Start</strong> as you begin holding and <strong>Stop</strong> the instant you breathe out.'
+      : 'Breathe normally for a few moments, then exhale fully — push the air out — and press <strong>Start</strong> with empty lungs. This is much harder; expect a far shorter time.';
+    phaseEl.textContent = is1 ? 'Ready' : 'Complete Hold 1 first';
+    phaseEl.className = 'test__phase';
+    btn.disabled = false;
+    btn.textContent = 'Start';
+    btn.classList.remove('is-stop');
+    resetOrb();
+  }
 
-  function makeTimer(test: 1 | 2) {
-    const btn = $('btn' + test) as HTMLButtonElement;
-    const orbEl = $('orb' + test);
-    const phaseEl = $('phase' + test);
-    let t0: number | null = null;
-    let raf = 0;
+  function tick() {
+    const s = (performance.now() - t0!) / 1000;
+    renderOrb(s);
+    updateTone(s);
+    phaseEl.textContent = livePhase(s).text;
+    phaseEl.className = 'test__phase is-live';
+    raf = requestAnimationFrame(tick);
+  }
 
-    function tick() {
-      const s = (performance.now() - t0!) / 1000;
-      renderOrb(test, s);
-      updateTone(s);
-      phaseEl.textContent = livePhase(s).text;
-      phaseEl.className = 'test__phase is-live';
-      raf = requestAnimationFrame(tick);
-    }
-    function stopRun(save: boolean) {
+  btn.addEventListener('click', () => {
+    if (t0 !== null) {
       cancelAnimationFrame(raf);
       stopTone();
-      const secs = (performance.now() - (t0 as number)) / 1000;
+      const secs = (performance.now() - t0) / 1000;
       t0 = null;
-      resetOrb(test);
+      resetOrb();
       btn.textContent = 'Start';
       btn.classList.remove('is-stop');
       $('tool').classList.remove('is-live');
-      btn.closest('.test')?.classList.remove('is-active');
       phaseEl.className = 'test__phase';
-      if (save && secs >= 1) {
-        state.attempts.push({ test, seconds: Math.round(secs * 10) / 10, t: state.attempts.length });
+      if (secs >= 1) {
+        state.attempts.push({ test: holdType, seconds: Math.round(secs * 10) / 10, t: state.attempts.length });
         persist();
-        phaseEl.textContent = `${fmt(secs)}s — rated ${rate(test, secs)}`;
+        phaseEl.textContent = `${fmt(secs)}s — rated ${rate(holdType, secs)}`;
         renderSummary();
         $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        if (test === 1) startRestCountdown();
+        if (holdType === 1) startRestCountdown();
       } else {
-        resetOrb(test);
-        phaseEl.textContent = save ? 'Too short — not recorded' : 'Cancelled';
+        resetOrb();
+        phaseEl.textContent = 'Too short — not recorded';
       }
+      return;
     }
-    btn.addEventListener('click', () => {
-      if (t0 === null) {
-        if (!state.age) {
-          phaseEl.textContent = 'Enter your age above first';
-          phaseEl.className = 'test__phase is-live is-warn';
-          ageInput.focus();
-          return;
-        }
-        if (test === 1) clearRest();
-        const other = timers[test === 1 ? 2 : 1];
-        if (other && other.isRunning()) other.stop(false);
-        t0 = performance.now();
-        btn.textContent = 'Stop';
-        btn.classList.add('is-stop');
-        orbEl.classList.add('is-live');
-        $('tool').classList.add('is-live');
-        btn.closest('.test')?.classList.add('is-active');
-        startTone();
-        tick();
-      } else stopRun(true);
-    });
-    const api = { isRunning: () => t0 !== null, stop: stopRun, toggle: () => btn.click() };
-    timers[test] = api;
-    return api;
-  }
-  const timer1 = makeTimer(1);
-  const timer2 = makeTimer(2);
-  document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && (timer1.isRunning() || timer2.isRunning())) {
-      e.preventDefault();
-      (timer1.isRunning() ? timer1 : timer2).toggle();
+    if (!state.age) {
+      phaseEl.textContent = 'Enter your age above first';
+      phaseEl.className = 'test__phase is-live is-warn';
+      ageInput.focus();
+      return;
     }
+    if (holdType === 2 && !state.attempts.some((a: Attempt) => a.test === 1)) {
+      phaseEl.textContent = 'Complete Hold 1 first';
+      phaseEl.className = 'test__phase is-live is-warn';
+      return;
+    }
+    t0 = performance.now();
+    btn.textContent = 'Stop';
+    btn.classList.add('is-stop');
+    orbEl.classList.add('is-live');
+    $('tool').classList.add('is-live');
+    startTone();
+    tick();
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && t0 !== null) { e.preventDefault(); btn.click(); }
+  });
+
   /* skip rest link delegation */
   $('tool').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
@@ -705,8 +663,8 @@ import Safety from './Safety.astro';
     const bothDone = n1.length > 0 && n2.length > 0;
     if (!bothDone) {
       sec.hidden = true;
-      if (n1.length && !n2.length) $('phase2').textContent = 'Hold 1 done — rest 2 min, then do Hold 2';
-      if (n2.length && !n1.length) $('phase1').textContent = 'Hold 2 done — now do Hold 1 for your full results';
+      if (n1.length && !n2.length) phaseEl.textContent = 'Hold 1 done — rest 2 min, then do Hold 2';
+      if (n2.length && !n1.length) { setHoldUI(1); phaseEl.textContent = 'Complete Hold 1 first'; }
       return;
     }
     sec.hidden = false;
@@ -909,12 +867,8 @@ import Safety from './Safety.astro';
     if (state.attempts.length && !confirm('Clear all saved attempts? This cannot be undone.')) return;
     clearRest();
     state.attempts = []; persist(); renderSummary();
-    resetOrb(1); resetOrb(2);
+    setHoldUI(1);
     $('tool').classList.remove('is-live');
-    $('btn1').closest('.test')?.classList.remove('is-active');
-    $('btn2').closest('.test')?.classList.remove('is-active');
-    $('phase1').textContent = 'Ready';
-    $('phase2').textContent = 'Complete Hold 1 first';
   });
   $('copyBtn').addEventListener('click', async () => {
     const b1 = best(1), b2 = best(2);

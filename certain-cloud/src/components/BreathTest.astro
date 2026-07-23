@@ -104,6 +104,19 @@ import Safety from './Safety.astro';
       </div>
     </div>
   </section>
+
+  <!-- Confirm modal -->
+  <div class="modal" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetModalLabel">
+    <div class="modal__backdrop" id="resetBackdrop"></div>
+    <div class="modal__card">
+      <h3 class="display-sm" id="resetModalLabel">Clear all attempts?</h3>
+      <p class="modal__body">This removes every recorded hold. There is no undo.</p>
+      <div class="modal__actions">
+        <button class="btn btn-ghost btn-sm" id="resetCancel" type="button">Cancel</button>
+        <button class="btn btn-secondary btn-sm" id="resetConfirm" type="button" style="color:var(--color-error);border-color:var(--color-error)">Clear everything</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -282,6 +295,17 @@ import Safety from './Safety.astro';
   @media (prefers-reduced-motion: no-preference) {
     .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
   }
+
+  /* modal */
+  .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; }
+  .modal__backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); }
+  .modal__card {
+    position: relative; background: var(--color-canvas); border-radius: var(--radius-lg);
+    box-shadow: 0 8px 40px -8px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(0,0,0,0.07);
+    padding: 28px; max-width: 380px; width: 100%; text-align: center;
+  }
+  .modal__body { color: var(--color-body); font-size: 14px; line-height: 1.6; margin: 10px 0 22px; }
+  .modal__actions { display: flex; gap: 10px; justify-content: center; }
 
   @media (max-width: 720px) {
     .test__how { min-height: 0; }
@@ -901,12 +925,28 @@ import Safety from './Safety.astro';
     tv.hidden = showingTable; ch.hidden = !showingTable;
     btn.textContent = showingTable ? 'View as table' : 'View as chart';
   });
-  $('resetBtn').addEventListener('click', () => {
-    if (state.attempts.length && !confirm('Clear all saved attempts? This cannot be undone.')) return;
+  function showResetModal() {
+    if (!state.attempts.length) return;
+    $('resetModal').hidden = false;
+  }
+  function hideResetModal() {
+    $('resetModal').hidden = true;
+  }
+  function doReset() {
+    hideResetModal();
     clearRest();
     state.attempts = []; persist(); renderSummary();
     setHoldUI(1);
     $('tool').classList.remove('is-live');
+  }
+  $('resetBtn').addEventListener('click', showResetModal);
+  $('resetCancel').addEventListener('click', hideResetModal);
+  $('resetConfirm').addEventListener('click', doReset);
+  $('resetModal').addEventListener('click', (e) => {
+    if (e.target === $('resetBackdrop')) hideResetModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideResetModal();
   });
   $('copyBtn').addEventListener('click', async () => {
     const b1 = best(1), b2 = best(2);

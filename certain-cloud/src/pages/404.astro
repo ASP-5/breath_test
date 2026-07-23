@@ -1,27 +1,38 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MeshGradient from '../components/MeshGradient.astro';
+
+const links = [
+  { href: '/test', label: 'Start the test' },
+  { href: '/about', label: 'About us' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/benchmarks', label: 'Benchmarks' },
+  { href: '/privacy', label: 'Privacy policy' },
+];
 ---
 
 <Layout title="Page not found — Breath Test" description="That page took a breath and disappeared.">
-  <section class="nf">
+  <section class="err">
     <MeshGradient soft />
-    <div class="container nf__inner">
-      <p class="eyebrow">404</p>
+    <div class="container err__inner">
+      <p class="err__code mono">404</p>
       <h1 class="display-xl">This page is holding its breath.</h1>
       <p class="lead">The page you're after doesn't exist — but the test still does.</p>
-      <div class="nf__cta">
-        <a href="/test" class="btn btn-primary">Start the test</a>
-        <a href="/" class="btn btn-secondary">Back home</a>
+      <div class="err__links">
+        {links.map((l) => (
+          <a href={l.href} class="btn btn-secondary">{l.label}</a>
+        ))}
       </div>
     </div>
   </section>
 </Layout>
 
 <style>
-  .nf { position: relative; overflow: hidden; }
-  .nf__inner { position: relative; z-index: 1; text-align: center; padding-block: 128px; max-width: 620px; }
-  .nf .eyebrow { margin-bottom: 16px; }
-  .nf .lead { margin-top: 16px; }
-  .nf__cta { display: flex; gap: 12px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .err { position: relative; overflow: hidden; }
+  .err__inner { position: relative; z-index: 1; text-align: center; padding-block: 96px; max-width: 640px; }
+  .err__code { font-size: 96px; font-weight: 700; color: var(--color-mute); opacity: 0.3; margin-bottom: -8px; line-height: 1; }
+  .err .lead { margin-top: 16px; color: var(--color-body); }
+  .err__links { display: flex; gap: 10px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+  .err__links .btn { font-size: 13px; padding: 8px 18px; }
 </style>

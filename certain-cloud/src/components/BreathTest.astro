@@ -33,14 +33,10 @@ import Safety from './Safety.astro';
         <div class="hold__orb" id="orb1">
           <div class="hold__ring" id="ring1"></div>
           <div class="hold__glow" id="glow1"></div>
-          <div class="hold__icon" id="icon1">◡</div>
+          <button class="hold__btn" id="btn1" type="button">Start</button>
         </div>
       </div>
       <div class="test__phase" id="phase1">Ready when you are</div>
-      <div class="test__btns">
-        <button class="btn btn-primary test__go" id="btn1" type="button">Start</button>
-        <button class="btn btn-ghost btn-sm" id="cancel1" type="button" disabled>Cancel</button>
-      </div>
     </article>
 
     <article class="card test" data-test="2">
@@ -57,14 +53,10 @@ import Safety from './Safety.astro';
         <div class="hold__orb" id="orb2">
           <div class="hold__ring" id="ring2"></div>
           <div class="hold__glow" id="glow2"></div>
-          <div class="hold__icon" id="icon2">◡</div>
+          <button class="hold__btn" id="btn2" type="button">Start</button>
         </div>
       </div>
       <div class="test__phase" id="phase2">Do Test 01 first, then rest</div>
-      <div class="test__btns">
-        <button class="btn btn-primary test__go" id="btn2" type="button">Start</button>
-        <button class="btn btn-ghost btn-sm" id="cancel2" type="button" disabled>Cancel</button>
-      </div>
     </article>
   </div>
   <div class="tests__foot">
@@ -154,7 +146,7 @@ import Safety from './Safety.astro';
   .agerow__reset { margin-left: auto; }
 
   /* tests */
-  .tests { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .tests { display: grid; grid-template-columns: 1fr; gap: 20px; }
   .test { padding: 24px; display: flex; flex-direction: column; }
   .test__head { display: flex; align-items: center; justify-content: space-between; }
   .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--color-body); }
@@ -164,38 +156,71 @@ import Safety from './Safety.astro';
     display: grid; place-items: center; margin: 18px 0 8px;
   }
   .hold__orb {
-    position: relative; width: 132px; height: 132px; border-radius: 50%;
-    display: grid; place-items: center; transition: none;
-    background: radial-gradient(circle at 35% 35%, #e8e8e5, #c8c8c5);
+    position: relative; width: 140px; height: 140px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: none; cursor: pointer;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,0.55) 0%, transparent 45%),
+      radial-gradient(circle at 70% 72%, rgba(0,0,0,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, #e8e8e5, #c8c8c5);
+    box-shadow:
+      inset 0 2px 8px rgba(255,255,255,0.6),
+      inset 0 -2px 6px rgba(0,0,0,0.08),
+      0 4px 20px rgba(0,0,0,0.06);
   }
+  .hold__orb:hover { filter: brightness(0.96); }
   @media (prefers-reduced-motion: no-preference) {
     .hold__orb.is-live { animation: orbPulse 3s ease-in-out infinite; }
+    .hold__orb:not(.is-live) .hold__ring {
+      animation: idleRing 3s ease-in-out infinite;
+    }
   }
   @keyframes orbPulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.03); }
   }
+  @keyframes idleRing {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.04); }
+  }
+  .hold__btn {
+    position: relative; z-index: 2;
+    border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; cursor: pointer;
+    font-weight: 500; font-size: 14px; letter-spacing: 0.02em;
+    padding: 7px 20px 7px 18px;
+    background: rgba(255,255,255,0.25); color: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: background .3s, transform .2s, box-shadow .3s;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hold__btn::before {
+    content: '▶'; font-size: 10px; opacity: 0.7;
+  }
+  .hold__btn:hover {
+    background: rgba(255,255,255,0.45);
+    transform: scale(1.06);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  }
+  .hold__btn.is-stop {
+    background: rgba(200,0,0,0.5); color: #fff;
+    border-color: rgba(255,255,255,0.3);
+    box-shadow: 0 0 20px rgba(200,0,0,0.15);
+  }
+  .hold__btn.is-stop::before { content: '■'; font-size: 12px; }
+  .hold__btn.is-stop:hover { background: rgba(200,0,0,0.7); transform: scale(1.06); }
   .hold__ring {
-    position: absolute; inset: -5px; border-radius: 50%;
-    border: 2px solid transparent; transition: none;
+    position: absolute; inset: -4px; border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.12); transition: border-color .4s, opacity .4s;
   }
   .hold__glow {
     position: absolute; inset: -12px; border-radius: 50%;
     opacity: 0; transition: opacity .6s ease;
   }
-  .hold__glow.is-visible { opacity: 0.4; }
-  .hold__icon {
-    font-size: 28px; color: #fff; position: relative; z-index: 1;
-    transition: transform .6s ease;
-  }
-  .hold__icon.is-panicked { transform: scale(1.5); }
-  .test__phase { text-align: center; font-size: 13px; color: var(--color-mute); min-height: 20px; margin-bottom: 18px; }
+  .hold__glow.is-visible { opacity: 0.35; }
+  .test__phase { text-align: center; font-size: 13px; color: var(--color-mute); min-height: 20px; }
   .test__phase.is-live { color: var(--color-body); font-size: 14px; font-weight: 500; }
   .test__phase.is-warn { color: var(--color-warning); }
-  .test__btns { display: flex; gap: 10px; justify-content: center; margin-top: auto; }
-  .test__go { min-width: 128px; }
-  .test__go.is-stop { background: var(--color-error); }
-  .test__go.is-stop:hover { background: #c50000; }
 
   .tests__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .tests__hint { text-align: center; font-size: 12px; color: var(--color-mute); margin: 4px 0 0; }
@@ -255,8 +280,16 @@ import Safety from './Safety.astro';
   .verdict { font-size: 14.5px; color: var(--color-body); line-height: 1.7; margin: 0; }
   .verdict b { color: var(--color-ink); font-weight: 600; }
 
+  .tool.is-live .test:not(.is-active) { filter: blur(3px); pointer-events: none; }
+  .tool.is-live .agerow,
+  .tool.is-live :global(.safety),
+  .tool.is-live .tests__foot,
+  .tool.is-live .summary { filter: blur(3px); pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tool .test, .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
+  }
+
   @media (max-width: 720px) {
-    .tests { grid-template-columns: 1fr; }
     .test__how { min-height: 0; }
   }
 </style>
@@ -306,106 +339,106 @@ import Safety from './Safety.astro';
 
   /* ---------- live-phase coaching during a hold ---------- */
   const AFFIRMATIONS: string[] = [
-    'You are exactly where you need to be right now',
-    'This moment is yours — embrace it fully',
+    'You are exactly where you need to be',
+    'Embrace this moment fully',
     'Every second builds your strength',
     'Your body is capable of amazing things',
     'Breathe in calm, breathe out fear',
     'You are stronger than any discomfort',
     'Trust yourself completely',
-    'This is your practice, your pace, your power',
+    'Your pace, your power',
     'Calmness is your superpower',
-    'Each hold teaches you something new',
-    'You are in control of your mind and body',
-    'Feel the peace within this pause',
-    'Your courage grows with every attempt',
-    'Stillness is a form of strength',
-    'You have everything it takes to succeed',
-    'Let go of tension, hold on to calm',
+    'Each hold teaches you something',
+    'You are in control',
+    'Peace is within this pause',
+    'Your courage grows with every try',
+    'Stillness is strength',
+    'You have what it takes',
+    'Hold on to calm',
     'Your potential is limitless',
-    'This is a moment of pure presence',
-    'You are doing something incredible for yourself',
-    'Every breath hold is a step toward mastery',
-    'Relax into the challenge — you belong here',
-    'Your focus is your greatest asset',
-    'You are capable of far more than you know',
-    'This feeling is temporary, your strength is permanent',
-    'Honour your body for showing up today',
-    'You are building resilience with every second',
-    'Stay soft, stay strong, stay present',
-    'Your mind is clear, your purpose is steady',
-    'You are more powerful than any urge',
-    'This is your moment to shine inward',
-    'Peace begins within — you are finding it now',
+    'Pure presence, right now',
+    'You are doing something incredible',
+    'Step by step toward mastery',
+    'You belong here',
+    'Focus is your greatest asset',
+    'Capable of more than you know',
+    'This feeling is temporary',
+    'Honour your body today',
+    'Resilience builds with every second',
+    'Stay soft, stay strong',
+    'Your purpose is steady',
+    'More powerful than any urge',
+    'Shine inward',
+    'Peace begins within',
     'You are doing the work that matters',
-    'Every hold deepens your self-awareness',
-    'You have nothing to prove, everything to discover',
-    'Your body listens when your mind is calm',
-    'You are exactly on time for your own growth',
-    'This is not about perfection — it is about presence',
+    'Deepen your self-awareness',
+    'Nothing to prove, everything to discover',
+    'Calm mind, listening body',
+    'Right on time for your growth',
+    'Presence over perfection',
     'You are braver than you believe',
-    'Let each second remind you of your power',
-    'Your practice is a gift to yourself',
-    'You are growing stronger in silence',
-    'The discomfort is a teacher, not an enemy',
-    'You are worthy of this peaceful moment',
-    'Your breath is your anchor — hold steady',
-    'You are building something beautiful within',
-    'Feel your strength rising with every second',
-    'You are exactly where you need to grow',
-    'Trust the process, trust your body, trust yourself',
-    'Your calm is contagious to your own spirit',
-    'This moment matters — you matter',
-    'You are creating a healthier, stronger you',
-    'Let stillness be your guide',
-    'Your body is a temple — honour it with patience',
-    'You are doing this for yourself, and that is enough',
+    'Remember your power',
+    'This practice is a gift',
+    'Growing stronger in silence',
+    'Discomfort is a teacher',
+    'You are worthy of this peace',
+    'Your breath is your anchor',
+    'Building something beautiful within',
+    'Feel your strength rising',
+    'Exactly where you need to grow',
+    'Trust the process',
+    'Your calm is contagious',
+    'This moment matters',
+    'Creating a stronger you',
+    'Let stillness guide you',
+    'Honour your body with patience',
+    'Doing this for yourself is enough',
     'Every second is a victory',
-    'You are learning to dance with discomfort',
+    'Dance with discomfort',
     'Your inner strength is infinite',
-    'This is your time to connect with yourself',
-    'You are exactly what this moment needs',
-    'Let your breath hold be a meditation',
-    'You are capable, confident, and calm',
-    'Your practice today is your future strength',
-    'You are not alone — your breath is with you',
-    'Feel the power in your stillness',
-    'You are mastering the art of patience',
-    'Your body is strong, your mind is stronger',
-    'This is a celebration of your resilience',
-    'You are enough, right now, as you are',
-    'Let this hold remind you of your depth',
-    'You are growing through what you are feeling',
+    'Time to connect with yourself',
+    'Exactly what this moment needs',
+    'Let this hold be a meditation',
+    'Capable, confident, calm',
+    "Today's practice is tomorrow's strength",
+    'Your breath is with you',
+    'Feel the power in stillness',
+    'Mastering the art of patience',
+    'Your mind is your greatest strength',
+    'Celebrate your resilience',
+    'You are enough, right now',
+    'Remember your depth',
+    'Growing through what you feel',
     'Your strength is quiet but unstoppable',
-    'You are in the flow of your own power',
-    'Every second is a gift you give yourself',
-    'You are discovering how strong you truly are',
-    'Peace is not the absence of discomfort — it is your response to it',
-    'You are a steady flame in the wind',
+    'In the flow of your own power',
+    'Every second is a gift',
+    'Discovering how strong you are',
+    'Peace is your response to discomfort',
+    'Steady flame in the wind',
     'This moment is transforming you',
-    'You are doing the inner work that changes everything',
-    'Your body and mind are working in harmony',
-    'You are more resilient than any challenge',
-    'Trust the quiet strength within you',
-    'You are present, powerful, and peaceful',
+    'Inner work changes everything',
+    'Body and mind in harmony',
+    'More resilient than any challenge',
+    'Trust the quiet strength within',
+    'Present, powerful, peaceful',
     'Each hold is a conversation with yourself',
-    'You are writing your own story of strength',
-    'Let your calm outlast any urge',
-    'You are a mountain — steady and unshaken',
-    'Your breath hold is a act of self-love',
-    'You are exactly where you are meant to be',
-    'This discomfort is the price of growth — and you are paying it gladly',
+    'Writing your own story of strength',
+    'Let your calm outlast the urge',
+    'Steady as a mountain',
+    'This hold is an act of self-love',
+    'Right where you are meant to be',
+    'Growth has a price, you pay it gladly',
     'Your spirit is unbreakable',
-    'You are finding freedom in stillness',
-    'Every hold makes you more aware, more alive',
-    'You are the author of your own calm',
-    'You are not fighting your body — you are partnering with it',
-    'Let go of the clock, embrace the moment',
-    'You are doing something extraordinary — never forget that',
-    'Your breath hold is your own unique journey',
-    'You are capable of profound stillness',
-    'This is your practice, your rhythm, your peace',
-    'You are exactly strong enough for this moment',
+    'Freedom in stillness',
+    'More alive with every hold',
+    'You are the author of your calm',
+    'Partner with your body',
+    'Let go of the clock',
+    'Doing something extraordinary',
+    'Your breath hold is your journey',
+    'Capable of profound stillness',
+    'Your rhythm, your peace',
+    'You are strong enough for this moment',
   ];
   let lastIdx = -1;
   let currentAffirmation = AFFIRMATIONS[0];
@@ -440,7 +473,7 @@ import Safety from './Safety.astro';
   ];
   const PHASE_BOUNDARIES = [0, 20, 45, 75, Infinity];
 
-  function orbColor(secs: number): { bg: string; glow: string; icon: string; pct: number } {
+  function orbColor(secs: number): { bg: string; glow: string } {
     let i = 0;
     while (secs >= PHASE_BOUNDARIES[i + 1]) i++;
     const lo = PHASE_BOUNDARIES[i];
@@ -450,8 +483,6 @@ import Safety from './Safety.astro';
     return {
       bg: lerpColor(PHASE_COLORS[i].color, PHASE_COLORS[next].color, t),
       glow: lerpColor(PHASE_COLORS[i].glow, PHASE_COLORS[next].glow, t),
-      icon: i < 2 ? '◡' : i < 3 ? '◠' : '⬡',
-      pct: i / (PHASE_COLORS.length - 1),
     };
   }
 
@@ -497,35 +528,28 @@ import Safety from './Safety.astro';
     const orb = $('orb' + test);
     const ring = $('ring' + test);
     const glow = $('glow' + test);
-    const icon = $('icon' + test);
     const c = orbColor(secs);
     orb.style.background = `radial-gradient(circle at 35% 35%, ${c.bg}, rgba(0,0,0,0.25))`;
     ring.style.borderColor = c.glow;
     glow.style.background = c.glow;
     glow.classList.toggle('is-visible', secs > 8);
-    icon.textContent = c.icon;
-    icon.classList.toggle('is-panicked', c.pct > 0.66);
   }
 
   function resetOrb(test: 1 | 2) {
     const orb = $('orb' + test);
     const ring = $('ring' + test);
     const glow = $('glow' + test);
-    const icon = $('icon' + test);
     orb.style.background = 'radial-gradient(circle at 35% 35%, #e8e8e5, #c8c8c5)';
     orb.classList.remove('is-live');
     ring.style.borderColor = 'transparent';
     glow.classList.remove('is-visible');
     glow.style.background = 'transparent';
-    icon.textContent = '◡';
-    icon.classList.remove('is-panicked');
   }
 
   const timers: { stop: (save: boolean) => void; isRunning: () => boolean }[] = [];
 
   function makeTimer(test: 1 | 2) {
     const btn = $('btn' + test) as HTMLButtonElement;
-    const cancel = $('cancel' + test) as HTMLButtonElement;
     const orbEl = $('orb' + test);
     const phaseEl = $('phase' + test);
     let t0: number | null = null;
@@ -547,7 +571,8 @@ import Safety from './Safety.astro';
       resetOrb(test);
       btn.textContent = 'Start';
       btn.classList.remove('is-stop');
-      cancel.disabled = true;
+      $('tool').classList.remove('is-live');
+      btn.closest('.test')?.classList.remove('is-active');
       phaseEl.className = 'test__phase';
       if (save && secs >= 1) {
         state.attempts.push({ test, seconds: Math.round(secs * 10) / 10, t: state.attempts.length });
@@ -573,13 +598,13 @@ import Safety from './Safety.astro';
         t0 = performance.now();
         btn.textContent = 'Stop';
         btn.classList.add('is-stop');
-        cancel.disabled = false;
         orbEl.classList.add('is-live');
+        $('tool').classList.add('is-live');
+        btn.closest('.test')?.classList.add('is-active');
         startTone();
         tick();
       } else stopRun(true);
     });
-    cancel.addEventListener('click', () => { if (t0 !== null) stopRun(false); });
     const api = { isRunning: () => t0 !== null, stop: stopRun, toggle: () => btn.click() };
     timers[test] = api;
     return api;
@@ -820,6 +845,9 @@ import Safety from './Safety.astro';
     if (state.attempts.length && !confirm('Clear all saved attempts? This cannot be undone.')) return;
     state.attempts = []; persist(); renderSummary();
     resetOrb(1); resetOrb(2);
+    $('tool').classList.remove('is-live');
+    $('btn1').closest('.test')?.classList.remove('is-active');
+    $('btn2').closest('.test')?.classList.remove('is-active');
     $('phase1').textContent = 'Ready when you are';
     $('phase2').textContent = 'Do Test 01 first, then rest';
   });

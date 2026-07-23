@@ -46,9 +46,9 @@ const features = [
 ];
 
 const phases = [
-  { t: '0–20s', name: 'Easy phase', body: 'Oxygen is plentiful. The body is quiet — this is where relaxation pays off.' },
-  { t: '20–45s', name: 'First urge', body: 'Rising CO₂ triggers the urge to breathe. This is a signal, not an emergency.' },
-  { t: '45s+', name: 'Struggle phase', body: 'Involuntary diaphragm contractions begin. Trained divers ride this out; you should stop when you need to.' },
+  { name: 'First phase', body: 'Oxygen is plentiful and CO₂ is still low. The body is quiet — this is where relaxation pays off.' },
+  { name: 'Second phase', body: 'Rising CO₂ triggers the urge to breathe. This is a signal, not an emergency — stay calm.' },
+  { name: 'Third phase', body: 'Involuntary diaphragm contractions begin. Trained divers ride these out; you should stop when you need to.' },
 ];
 ---
 
@@ -93,7 +93,7 @@ const phases = [
         </div>
         <button class="demo__btn" type="button" tabindex="-1">Stop</button>
       </div>
-      <div class="demo__phase">Struggle phase — you are stronger than this feeling</div>
+      <div class="demo__phase">Third phase — you are stronger than this feeling</div>
       <div class="demo__kpi">
         <div class="demo__kpi-item">
           <span class="demo__kpi-lbl">Current hold</span>
@@ -183,14 +183,13 @@ const phases = [
       <div class="phases">
         {phases.map((p, i) => (
           <div class="phase">
-            <span class="phase__t mono">{p.t}</span>
             <span class="phase__num mono">0{i + 1}</span>
             <h3 class="phase__name display-sm">{p.name}</h3>
             <p class="phase__body">{p.body}</p>
           </div>
         ))}
       </div>
-      <p class="phase__footnote">These timings assume a relaxed, trained hold. If your first hold is shorter, that's normal — the phases still occur, just compressed into fewer seconds. They expand as your CO₂ tolerance improves.</p>
+      <p class="phase__footnote">If your first hold is shorter than the progression above suggests, that's normal — the phases still occur, just compressed into fewer seconds. They expand as your CO₂ tolerance improves.</p>
       <a href="/science" class="link on-dark__link">Read the full physiology →</a>
     </div>
   </section>
@@ -254,7 +253,6 @@ const phases = [
 
   .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
   .phase { padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.14); position: relative; }
-  .phase__t { display: block; font-size: 12px; color: #8f8f8f; }
   .phase__num { position: absolute; right: 0; top: 20px; font-size: 12px; color: #6a6a6a; }
   .phase__name { color: #fff; margin: 12px 0 8px; }
   .phase__body { color: #a1a1a1; font-size: 14px; line-height: 1.6; margin: 0; }

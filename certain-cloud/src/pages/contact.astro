@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Contact — Breath Test';
+const description = 'Send feedback, report a bug, or ask a question about Breath Test.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Contact',
+  description,
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Contact</p>
+      <h1 class="display-xl">Get in touch.</h1>
+      <p class="lead">
+        Found a bug? Have an idea? The form below opens your email client with everything filled in.
+      </p>
+    </header>
+
+    <form class="form" id="contactForm" novalidate>
+      <div class="form__row">
+        <label for="contactSubject" class="form__label">Subject</label>
+        <select id="contactSubject" class="field form__field">
+          <option value="">Select a topic</option>
+          <option value="Bug report">Bug report</option>
+          <option value="Feature request">Feature request</option>
+          <option value="Question">Question</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form__row">
+        <label for="contactMessage" class="form__label">Message</label>
+        <textarea id="contactMessage" class="field form__field form__textarea" rows="6" placeholder="Tell us what's on your mind…" required></textarea>
+      </div>
+      <div class="form__row form__actions">
+        <button class="btn btn-primary" type="submit">Send via email</button>
+        <p class="form__hint">Opens your default email client — nothing is sent through this site.</p>
+      </div>
+    </form>
+  </article>
+</Layout>
+
+<script>
+  document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const subject = (document.getElementById('contactSubject') as HTMLSelectElement).value;
+    const message = (document.getElementById('contactMessage') as HTMLTextAreaElement).value;
+    if (!subject || !message.trim()) return;
+    const body = `Topic: ${subject}\n\n${message}`;
+    window.location.href = `mailto:contact@breathtest.com?subject=${encodeURIComponent('[Breath Test] ' + subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 640px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .form { display: flex; flex-direction: column; gap: 20px; }
+  .form__row { display: flex; flex-direction: column; gap: 6px; }
+  .form__label { font-weight: 600; font-size: 14px; }
+  .form__field { width: 100%; }
+  .form__textarea { resize: vertical; min-height: 120px; padding: 12px; font-family: inherit; line-height: 1.6; }
+  .form__actions { margin-top: 4px; }
+  .form__hint { font-size: 12.5px; color: var(--color-mute); margin: 6px 0 0; }
+  .form select.field { appearance: auto; }
+</style>

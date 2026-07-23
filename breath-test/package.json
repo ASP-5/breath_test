@@ -1,0 +1,11 @@
+{
+  "name": "breath-hold-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two timed breath-hold tests with ratings, charting, and session tracking",
+  "scripts": {
+    "dev": "python3 -m http.server 8080 -d .",
+    "start": "python3 -m http.server 8080 -d ."
+  },
+  "keywords": ["breath-hold", "fitness", "wellness"]
+}

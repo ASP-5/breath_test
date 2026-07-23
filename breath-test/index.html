@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breath Hold Test</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Breath Hold Test</h1>
+      <p class="sub">Two timed tests — hold after a full inhale, and hold after a full exhale — with ratings and a session summary.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐ Theme</button>
+  </header>
+
+  <div class="safety" role="note">
+    <strong>Safety first:</strong> only do this seated or lying down on land — <strong>never in water</strong> and never while standing or driving.
+    Stop immediately if you feel dizzy, lightheaded, or see spots. Breath-holding can cause fainting. If you have a heart or lung
+    condition, are pregnant, or have epilepsy, skip this test. This is a fitness curiosity, not a medical assessment.
+  </div>
+
+  <div class="card" style="margin-bottom:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+    <label for="ageInput" style="font-size:14.5px; font-weight:600;">Your age</label>
+    <input id="ageInput" type="number" min="6" max="110" inputmode="numeric" placeholder="e.g. 28"
+      style="width:110px; font-size:15px; padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--page); color:var(--text-primary);">
+    <span id="ageHint" style="font-size:13px; color:var(--text-muted);">Ratings are adjusted for your age group — enter it before starting.</span>
+  </div>
+
+  <div class="tests">
+    <div class="card test-card t1">
+      <h2><span class="key" style="background:var(--series-1)"></span>Test 1 — Full-lung hold</h2>
+      <p class="how">Sit down and relax for a minute. Take 2–3 calm breaths (don't hyperventilate), then a deep breath in.
+        Press <b>Start</b> as you begin holding, and <b>Stop</b> the moment you breathe out.</p>
+      <div class="timer" id="timer1">0.0<span style="font-size:26px;color:var(--text-muted)">s</span></div>
+      <div class="timer-sub" id="sub1">Ready when you are</div>
+      <div class="btn-row">
+        <button class="action" id="btn1">Start</button>
+        <button class="ghost" id="cancel1" disabled>Cancel</button>
+      </div>
+    </div>
+
+    <div class="card test-card t2">
+      <h2><span class="key" style="background:var(--series-2)"></span>Test 2 — Empty-lung hold</h2>
+      <p class="how">Rest at least 2 minutes after Test 1. Breathe normally, then exhale fully — push the air out — and press
+        <b>Start</b> with empty lungs. Press <b>Stop</b> the moment you inhale. This one is much harder; expect a far shorter time.</p>
+      <div class="timer" id="timer2">0.0<span style="font-size:26px;color:var(--text-muted)">s</span></div>
+      <div class="timer-sub" id="sub2">Do Test 1 first, then rest</div>
+      <div class="btn-row">
+        <button class="action" id="btn2">Start</button>
+        <button class="ghost" id="cancel2" disabled>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="summary" class="hidden">
+    <h2 class="sec">Summary</h2>
+    <div class="kpis" id="kpis"></div>
+
+    <h2 class="sec">Progress toward elite benchmark</h2>
+    <div class="card">
+      <div class="meters">
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="name"><span class="key" style="background:var(--series-1)"></span><span id="meterLbl1">Full-lung best vs 180s (elite)</span></span>
+            <span class="pct" id="pct1">–</span>
+          </div>
+          <div class="meter m1" role="img" id="meter1a"><div id="fill1" style="width:0%"></div></div>
+          <div class="meter-scale"><span>0s</span><span id="meterMax1">elite · 180s</span></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="name"><span class="key" style="background:var(--series-2)"></span><span id="meterLbl2">Empty-lung best vs 90s (elite)</span></span>
+            <span class="pct" id="pct2">–</span>
+          </div>
+          <div class="meter m2" role="img" id="meter2a"><div id="fill2" style="width:0%"></div></div>
+          <div class="meter-scale"><span>0s</span><span id="meterMax2">elite · 90s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec">Attempts this session</h2>
+    <div class="card">
+      <div class="chart-head">
+        <div class="legend">
+          <span><span class="key" style="background:var(--series-1)"></span>Full-lung</span>
+          <span><span class="key" style="background:var(--series-2)"></span>Empty-lung</span>
+        </div>
+        <button class="ghost table-toggle" id="tblBtn">View as table</button>
+      </div>
+      <div id="chart-wrap">
+        <div id="chart"></div>
+        <div class="tooltip" id="tt"></div>
+      </div>
+      <div id="tableView" class="hidden"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="summary-text" id="verdict"></div>
+    </div>
+
+    <p style="text-align:center;margin-top:20px">
+      <button class="ghost" id="resetBtn">Reset session</button>
+    </p>
+  </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

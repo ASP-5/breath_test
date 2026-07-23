@@ -17,47 +17,55 @@ import Safety from './Safety.astro';
 
   <Safety />
 
-  <!-- The two tests -->
+  <!-- The two holds — one card -->
   <div class="tests">
-    <article class="card test" data-test="1">
-      <header class="test__head">
-        <span class="eyebrow">Test 01</span>
-        <span class="chip"><span class="dot" style="background:var(--full)" aria-hidden="true"></span>Full-lung</span>
-      </header>
-      <h2 class="display-md test__title">Hold after a full inhale</h2>
-      <p class="test__how">
-        Relax for a minute. Take a few calm breaths, then one deep breath in. Press
-        <strong>Start</strong> as you begin holding and <strong>Stop</strong> the instant you breathe out.
-      </p>
-      <div class="hold" id="hold1">
-        <div class="hold__orb" id="orb1">
-          <div class="hold__ring" id="ring1"></div>
-          <div class="hold__glow" id="glow1"></div>
-          <button class="hold__btn" id="btn1" type="button">Start</button>
+    <div class="card tests__card">
+      <section class="test" data-test="1">
+        <header class="test__head">
+          <span class="eyebrow">Hold 1</span>
+          <span class="chip"><span class="dot" style="background:var(--full)" aria-hidden="true"></span>Full inhale</span>
+        </header>
+        <h2 class="display-md test__title">Inhale fully, then hold</h2>
+        <p class="test__how">
+          Relax for a minute. Take a few calm breaths, then one deep breath in. Press
+          <strong>Start</strong> as you begin holding and <strong>Stop</strong> the instant you breathe out.
+        </p>
+        <div class="hold" id="hold1">
+          <div class="hold__orb" id="orb1">
+            <div class="hold__ring" id="ring1"></div>
+            <div class="hold__glow" id="glow1"></div>
+            <button class="hold__btn" id="btn1" type="button">Start</button>
+          </div>
         </div>
-      </div>
-      <div class="test__phase" id="phase1">Ready when you are</div>
-    </article>
+        <div class="test__phase" id="phase1">Ready</div>
+      </section>
 
-    <article class="card test" data-test="2">
-      <header class="test__head">
-        <span class="eyebrow">Test 02</span>
-        <span class="chip"><span class="dot" style="background:var(--empty)" aria-hidden="true"></span>Empty-lung</span>
-      </header>
-      <h2 class="display-md test__title">Hold after a full exhale</h2>
-      <p class="test__how">
-        Rest at least two minutes after Test 01. Breathe normally, exhale fully — push the air out —
-        then press <strong>Start</strong> with empty lungs. This is much harder; expect a far shorter time.
-      </p>
-      <div class="hold" id="hold2">
-        <div class="hold__orb" id="orb2">
-          <div class="hold__ring" id="ring2"></div>
-          <div class="hold__glow" id="glow2"></div>
-          <button class="hold__btn" id="btn2" type="button">Start</button>
-        </div>
+      <div class="tests__sep" id="sep" aria-hidden="true">
+        <div class="tests__step-num">1</div>
+        <span class="tests__step-bar"></span>
+        <div class="tests__step-num">2</div>
       </div>
-      <div class="test__phase" id="phase2">Do Test 01 first, then rest</div>
-    </article>
+
+      <section class="test" data-test="2">
+        <header class="test__head">
+          <span class="eyebrow">Hold 2</span>
+          <span class="chip"><span class="dot" style="background:var(--empty)" aria-hidden="true"></span>Empty exhale</span>
+        </header>
+        <h2 class="display-md test__title">Exhale fully, then hold</h2>
+        <p class="test__how">
+          Rest at least two minutes after Hold 1. Breathe normally, exhale fully — push the air out —
+          then press <strong>Start</strong> with empty lungs. This is much harder; expect a far shorter time.
+        </p>
+        <div class="hold" id="hold2">
+          <div class="hold__orb" id="orb2">
+            <div class="hold__ring" id="ring2"></div>
+            <div class="hold__glow" id="glow2"></div>
+            <button class="hold__btn" id="btn2" type="button">Start</button>
+          </div>
+        </div>
+        <div class="test__phase" id="phase2">Complete Hold 1 first</div>
+      </section>
+    </div>
   </div>
   <div class="tests__foot">
     <p class="tests__hint mono">Tip — press <kbd>Space</kbd> to stop whichever timer is running.</p>
@@ -146,8 +154,25 @@ import Safety from './Safety.astro';
   .agerow__reset { margin-left: auto; }
 
   /* tests */
-  .tests { display: grid; grid-template-columns: 1fr; gap: 20px; }
-  .test { padding: 24px; display: flex; flex-direction: column; }
+  .tests { display: grid; grid-template-columns: 1fr; }
+  .tests__card { padding: 0; overflow: hidden; }
+  .test { padding: 24px; display: flex; flex-direction: column; background: none; }
+  .tests__sep {
+    display: flex; align-items: center; gap: 12px;
+    padding: 4px 24px;
+    background: var(--color-canvas-soft);
+    border-block: 1px solid var(--color-hairline);
+  }
+  .tests__step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+    background: var(--color-hairline); color: var(--color-mute);
+    flex: none;
+  }
+  .tests__step-bar {
+    flex: 1; height: 1px; background: var(--color-hairline);
+  }
   .test__head { display: flex; align-items: center; justify-content: space-between; }
   .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--color-body); }
   .test__title { margin: 12px 0 8px; }
@@ -282,13 +307,14 @@ import Safety from './Safety.astro';
   .verdict { font-size: 14.5px; color: var(--color-body); line-height: 1.7; margin: 0; }
   .verdict b { color: var(--color-ink); font-weight: 600; }
 
-  .tool.is-live .test:not(.is-active) { filter: blur(3px); pointer-events: none; }
+  .tool.is-live .test:not(.is-active),
+  .tool.is-live .tests__sep { filter: blur(3px); pointer-events: none; }
   .tool.is-live .agerow,
   .tool.is-live :global(.safety),
   .tool.is-live .tests__foot,
   .tool.is-live .summary { filter: blur(3px); pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .tool .test, .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
+    .tool .test, .tool .tests__sep, .tool .agerow, .tool :global(.safety), .tool .tests__foot, .tool .summary { transition: filter .3s ease; }
   }
 
   @media (max-width: 720px) {
@@ -468,7 +494,7 @@ import Safety from './Safety.astro';
     restRemaining = 0;
     const btn2 = $('btn2') as HTMLButtonElement;
     btn2.disabled = false;
-    $('phase2').textContent = 'Ready when you are';
+    $('phase2').textContent = 'Ready';
     $('phase2').className = 'test__phase';
   }
 
@@ -679,8 +705,8 @@ import Safety from './Safety.astro';
     const bothDone = n1.length > 0 && n2.length > 0;
     if (!bothDone) {
       sec.hidden = true;
-      if (n1.length && !n2.length) $('phase2').textContent = 'Test 01 done — now rest 2 min and do Test 02';
-      if (n2.length && !n1.length) $('phase1').textContent = 'Test 02 done — now do Test 01 for your full results';
+      if (n1.length && !n2.length) $('phase2').textContent = 'Hold 1 done — rest 2 min, then do Hold 2';
+      if (n2.length && !n1.length) $('phase1').textContent = 'Hold 2 done — now do Hold 1 for your full results';
       return;
     }
     sec.hidden = false;
@@ -887,8 +913,8 @@ import Safety from './Safety.astro';
     $('tool').classList.remove('is-live');
     $('btn1').closest('.test')?.classList.remove('is-active');
     $('btn2').closest('.test')?.classList.remove('is-active');
-    $('phase1').textContent = 'Ready when you are';
-    $('phase2').textContent = 'Do Test 01 first, then rest';
+    $('phase1').textContent = 'Ready';
+    $('phase2').textContent = 'Complete Hold 1 first';
   });
   $('copyBtn').addEventListener('click', async () => {
     const b1 = best(1), b2 = best(2);

@@ -637,6 +637,8 @@ import Safety from './Safety.astro';
       phaseEl.className = 'test__phase is-live is-warn';
       return;
     }
+    $('summary').hidden = true;
+    $('summary').removeAttribute('data-blank');
     t0 = performance.now();
     btn.textContent = 'Stop';
     btn.classList.add('is-stop');

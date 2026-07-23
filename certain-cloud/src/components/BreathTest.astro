@@ -209,6 +209,7 @@ import Safety from './Safety.astro';
   }
   .hold__btn.is-stop::before { content: '■'; font-size: 12px; }
   .hold__btn.is-stop:hover { background: rgba(200,0,0,0.7); transform: scale(1.06); }
+  .hold__btn:disabled { opacity: 0.35; cursor: default; transform: none !important; background: rgba(255,255,255,0.12); }
   .hold__ring {
     position: absolute; inset: -4px; border-radius: 50%;
     border: 1.5px solid rgba(0,0,0,0.12); transition: border-color .4s, opacity .4s;
@@ -221,6 +222,7 @@ import Safety from './Safety.astro';
   .test__phase { text-align: center; font-size: 13px; color: var(--color-mute); min-height: 20px; }
   .test__phase.is-live { color: var(--color-body); font-size: 14px; font-weight: 500; }
   .test__phase.is-warn { color: var(--color-warning); }
+  #skipRest { color: var(--color-link); text-decoration: underline; font-size: 13px; }
 
   .tests__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .tests__hint { text-align: center; font-size: 12px; color: var(--color-mute); margin: 4px 0 0; }
@@ -457,6 +459,35 @@ import Safety from './Safety.astro';
     return { text: currentAffirmation };
   }
 
+  /* ---------- rest countdown between tests ---------- */
+  let restRemaining = 0;
+  let restTimer: ReturnType<typeof setInterval> | null = null;
+
+  function clearRest() {
+    if (restTimer) { clearInterval(restTimer); restTimer = null; }
+    restRemaining = 0;
+    const btn2 = $('btn2') as HTMLButtonElement;
+    btn2.disabled = false;
+    $('phase2').textContent = 'Ready when you are';
+    $('phase2').className = 'test__phase';
+  }
+
+  function startRestCountdown() {
+    clearRest();
+    restRemaining = 120;
+    const btn2 = $('btn2') as HTMLButtonElement;
+    btn2.disabled = true;
+    const phase2 = $('phase2');
+    phase2.className = 'test__phase is-live';
+    phase2.innerHTML = 'Rest <strong>2:00</strong> — <a href="#" id="skipRest">skip</a>';
+    restTimer = setInterval(() => {
+      if (--restRemaining <= 0) { clearRest(); return; }
+      const m = Math.floor(restRemaining / 60);
+      const s = restRemaining % 60;
+      phase2.innerHTML = `Rest <strong>${m}:${String(s).padStart(2, '0')}</strong> — <a href="#" id="skipRest">skip</a>`;
+    }, 1000);
+  }
+
   /* ---------- color blending for orb ---------- */
   function lerpColor(a: number[], b: number[], t: number): string {
     const r = Math.round(a[0] + (b[0] - a[0]) * t);
@@ -580,6 +611,7 @@ import Safety from './Safety.astro';
         phaseEl.textContent = `${fmt(secs)}s — rated ${rate(test, secs)}`;
         renderSummary();
         $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (test === 1) startRestCountdown();
       } else {
         resetOrb(test);
         phaseEl.textContent = save ? 'Too short — not recorded' : 'Cancelled';
@@ -593,6 +625,7 @@ import Safety from './Safety.astro';
           ageInput.focus();
           return;
         }
+        if (test === 1) clearRest();
         const other = timers[test === 1 ? 2 : 1];
         if (other && other.isRunning()) other.stop(false);
         t0 = performance.now();
@@ -616,6 +649,11 @@ import Safety from './Safety.astro';
       e.preventDefault();
       (timer1.isRunning() ? timer1 : timer2).toggle();
     }
+  });
+  /* skip rest link delegation */
+  $('tool').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.id === 'skipRest') { e.preventDefault(); clearRest(); }
   });
 
   /* ---------- summary ---------- */
@@ -843,6 +881,7 @@ import Safety from './Safety.astro';
   });
   $('resetBtn').addEventListener('click', () => {
     if (state.attempts.length && !confirm('Clear all saved attempts? This cannot be undone.')) return;
+    clearRest();
     state.attempts = []; persist(); renderSummary();
     resetOrb(1); resetOrb(2);
     $('tool').classList.remove('is-live');

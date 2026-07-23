@@ -1,12 +1,16 @@
 ---
-const links = [
+const topLinks = [
   { href: '/test', label: 'Test' },
+  { href: '/faq', label: 'FAQ' },
+];
+const learnLinks = [
   { href: '/benchmarks', label: 'Benchmarks' },
   { href: '/science', label: 'Science' },
   { href: '/techniques', label: 'Techniques' },
-  { href: '/faq', label: 'FAQ' },
 ];
+const flatLinks = [...topLinks, ...learnLinks];
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const inLearn = learnLinks.some((l) => current === l.href);
 ---
 
 <header class="nav">
@@ -21,7 +25,7 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
     </a>
 
     <nav class="nav__links" aria-label="Primary">
-      {links.map((l) => (
+      {flatLinks.map((l) => (
         <a
           href={l.href}
           class="nav__link"
@@ -41,9 +45,18 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   <div class="nav__mobile" id="mobile-menu" hidden>
     <div class="container">
-      {links.map((l) => (
+      {topLinks.map((l) => (
         <a href={l.href} class="nav__mobile-link" aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
       ))}
+      <details class="nav__mobile-group" open={inLearn}>
+        <summary class="nav__mobile-summary">
+          Learn
+          <svg class="nav__mobile-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M4 5.5 7 8.5l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        {learnLinks.map((l) => (
+          <a href={l.href} class="nav__mobile-link nav__mobile-link--sub" aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
+        ))}
+      </details>
       <a href="/test" class="btn btn-primary" style="width:100%;margin-top:8px;">Start the test</a>
     </div>
   </div>
@@ -90,6 +103,17 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
   .nav__mobile-link { padding: 12px 8px; font-size: 16px; color: var(--color-body); border-bottom: 1px solid var(--color-hairline); transition: color .15s ease; }
   .nav__mobile-link:hover { color: var(--color-ink); }
   .nav__mobile-link[aria-current='page'] { color: var(--color-ink); font-weight: 500; }
+
+  .nav__mobile-group { border-bottom: 1px solid var(--color-hairline); }
+  .nav__mobile-summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 8px; font-size: 16px; color: var(--color-body); cursor: pointer;
+    user-select: none;
+  }
+  .nav__mobile-summary::-webkit-details-marker { display: none; }
+  .nav__mobile-chevron { color: var(--color-mute); transition: transform .2s ease; }
+  .nav__mobile-group[open] .nav__mobile-chevron { transform: rotate(180deg); }
+  .nav__mobile-link--sub { padding-left: 24px; font-size: 14.5px; border-bottom: none; }
 
   @media (max-width: 860px) {
     .nav__links, .nav__cta { display: none; }

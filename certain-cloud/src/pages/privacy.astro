@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Privacy Policy — Breath Test';
+const description = 'Breath Test stores nothing on any server. All data lives in your browser.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Privacy Policy',
+  description,
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Privacy</p>
+      <h1 class="display-xl">Nothing leaves your device.</h1>
+      <p class="lead">
+        Breath Test was built so you never have to wonder what happens with your data.
+        The answer is nothing — because nothing is ever sent anywhere.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>What we store</h2>
+      <p>Your breath-hold times and the age you enter are saved to your browser's local storage. That's it.</p>
+
+      <h2>What leaves your device</h2>
+      <p>
+        Absolutely nothing. No account, no sign-up, no analytics scripts, no cookies, no telemetry.
+        The page is a static HTML file — there is no backend server to send data <em>to</em>.
+      </p>
+
+      <h2>What happens when you clear your data</h2>
+      <p>
+        Pressing <strong>Reset all attempts</strong> inside the test, or clearing your browser's site data,
+        removes everything. There are no copies anywhere else.
+      </p>
+
+      <h2>Why we built it this way</h2>
+      <p>
+        Breath-hold practice is personal. Being able to measure your progress without
+        handing over personal information was a hard requirement from day one.
+        No tracking, no growth metrics, no sign-up funnel — just a tool that works.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Ready to test?</h2>
+        <p class="muted">No strings attached — that's the whole point.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .prose { max-width: none; margin-top: 32px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

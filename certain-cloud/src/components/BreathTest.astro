@@ -38,6 +38,7 @@ import Safety from './Safety.astro';
           </div>
         </div>
         <div class="test__phase" id="phase">Ready</div>
+        <button class="btn btn-secondary" id="viewResultsBtn" hidden type="button">View full results →</button>
       </section>
     </div>
   </div>
@@ -206,6 +207,7 @@ import Safety from './Safety.astro';
   .test__phase.is-live { color: var(--color-body); font-size: 14px; font-weight: 500; }
   .test__phase.is-warn { color: var(--color-warning); }
   #skipRest, #viewPartial { color: var(--color-link); text-decoration: underline; font-size: 13px; }
+  #viewResultsBtn { width: 100%; margin-top: 8px; }
 
   .tests__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .tests__hint { text-align: center; font-size: 12px; color: var(--color-mute); margin: 4px 0 0; }
@@ -574,6 +576,7 @@ import Safety from './Safety.astro';
     btn.disabled = false;
     btn.textContent = 'Start';
     btn.classList.remove('is-stop');
+    $('viewResultsBtn').hidden = true;
     resetOrb();
   }
 
@@ -603,7 +606,10 @@ import Safety from './Safety.astro';
         phaseEl.textContent = `${fmt(secs)}s — rated ${rate(holdType, secs)}`;
         renderSummary();
         if (holdType === 1) startRestCountdown();
-        else if (holdType === 2) $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        else if (holdType === 2) {
+          setHoldUI(1);
+          $('viewResultsBtn').hidden = false;
+        }
       } else {
         resetOrb();
         phaseEl.textContent = 'Too short — not recorded';
@@ -634,7 +640,13 @@ import Safety from './Safety.astro';
     if (e.code === 'Space' && t0 !== null) { e.preventDefault(); btn.click(); }
   });
 
-  /* delegation: skip rest + view partial results */
+  /* view full results button */
+  $('viewResultsBtn').addEventListener('click', () => {
+    $('summary').hidden = false;
+    $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  /* delegation: skip rest + view partial results (inline links) */
   $('tool').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'skipRest') { e.preventDefault(); clearRest(); }

@@ -205,7 +205,7 @@ import Safety from './Safety.astro';
   .test__phase { text-align: center; font-size: 13px; color: var(--color-mute); min-height: 20px; }
   .test__phase.is-live { color: var(--color-body); font-size: 14px; font-weight: 500; }
   .test__phase.is-warn { color: var(--color-warning); }
-  #skipRest { color: var(--color-link); text-decoration: underline; font-size: 13px; }
+  #skipRest, #viewPartial { color: var(--color-link); text-decoration: underline; font-size: 13px; }
 
   .tests__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .tests__hint { text-align: center; font-size: 12px; color: var(--color-mute); margin: 4px 0 0; }
@@ -458,12 +458,12 @@ import Safety from './Safety.astro';
     restRemaining = 120;
     btn.disabled = true;
     phaseEl.className = 'test__phase is-live';
-    phaseEl.innerHTML = 'Rest <strong>2:00</strong> — <a href="#" id="skipRest">skip</a>';
+    phaseEl.innerHTML = 'Rest <strong>2:00</strong> — <a href="#" id="skipRest">skip</a> · <a href="#" id="viewPartial">view results</a>';
     restTimer = setInterval(() => {
       if (--restRemaining <= 0) { clearRest(); return; }
       const m = Math.floor(restRemaining / 60);
       const s = restRemaining % 60;
-      phaseEl.innerHTML = `Rest <strong>${m}:${String(s).padStart(2, '0')}</strong> — <a href="#" id="skipRest">skip</a>`;
+      phaseEl.innerHTML = `Rest <strong>${m}:${String(s).padStart(2, '0')}</strong> — <a href="#" id="skipRest">skip</a> · <a href="#" id="viewPartial">view results</a>`;
     }, 1000);
   }
 
@@ -602,8 +602,8 @@ import Safety from './Safety.astro';
         persist();
         phaseEl.textContent = `${fmt(secs)}s — rated ${rate(holdType, secs)}`;
         renderSummary();
-        $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         if (holdType === 1) startRestCountdown();
+        else if (holdType === 2) $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else {
         resetOrb();
         phaseEl.textContent = 'Too short — not recorded';
@@ -634,10 +634,15 @@ import Safety from './Safety.astro';
     if (e.code === 'Space' && t0 !== null) { e.preventDefault(); btn.click(); }
   });
 
-  /* skip rest link delegation */
+  /* delegation: skip rest + view partial results */
   $('tool').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.id === 'skipRest') { e.preventDefault(); clearRest(); }
+    if (t.id === 'viewPartial') {
+      e.preventDefault();
+      $('summary').hidden = false;
+      $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   });
 
   /* ---------- summary ---------- */

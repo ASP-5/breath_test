@@ -1,0 +1,38 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+<aside class={`safety ${compact ? 'safety--compact' : ''}`} role="note" aria-label="Safety notice">
+  <svg class="safety__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    <path d="M12 10v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    <circle cx="12" cy="17" r="1" fill="currentColor" />
+  </svg>
+  <div>
+    <strong>Do this seated or lying down on dry land — never in or near water.</strong>
+    {!compact && (
+      <span>
+        Stop the moment you feel dizzy, lightheaded, or see spots. Breath-holding can cause
+        fainting. If you are pregnant, or have a heart or lung condition, high blood pressure,
+        or epilepsy, skip this test. This is a fitness curiosity, not a medical assessment.
+      </span>
+    )}
+  </div>
+</aside>
+
+<style>
+  .safety {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: #fff6f6;
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    box-shadow: inset 0 0 0 1px #f7d4d6;
+    border-left: 3px solid var(--color-error);
+  }
+  .safety__icon { color: var(--color-error); flex: none; margin-top: 2px; }
+  .safety strong { color: var(--color-ink); font-weight: 600; display: block; font-size: 14px; }
+  .safety span { color: var(--color-body); font-size: 13.5px; line-height: 1.55; display: block; margin-top: 4px; }
+  .safety--compact { padding: 10px 14px; }
+</style>

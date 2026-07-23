@@ -1,0 +1,113 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'The science of breath-holding — CO₂, O₂ and the dive reflex';
+const description =
+  'What actually limits how long you can hold your breath? Carbon dioxide, not oxygen. Learn the physiology of apnea: the urge to breathe, the mammalian dive reflex, and why empty-lung holds are harder.';
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'The science of breath-holding',
+  description,
+  author: { '@type': 'Organization', name: 'Breath Test' },
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">The science</p>
+      <h1 class="display-xl">It isn't oxygen that makes you breathe.</h1>
+      <p class="lead">
+        The burning urge to inhale during a breath-hold is driven almost entirely by rising
+        carbon&nbsp;dioxide — not by falling oxygen. Understanding that one fact changes how you train,
+        and what your two hold times actually mean.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>The urge to breathe is a CO₂ alarm</h2>
+      <p>
+        As you hold your breath, your muscles keep producing carbon dioxide. It builds up in your
+        blood and is detected by chemoreceptors in your brainstem and arteries. When CO₂ rises past a
+        threshold, your body fires the <strong>urge to breathe</strong> — the swallowing sensation and,
+        later, the involuntary contractions of your diaphragm.
+      </p>
+      <p>
+        Crucially, this alarm goes off while you still have plenty of oxygen left. Most people breathe
+        out not because they've run low on O₂, but because the CO₂ signal became uncomfortable. That's
+        why relaxation and <a href="/techniques">CO₂-tolerance training</a> — not lung-busting effort —
+        are what extend your time.
+      </p>
+
+      <h2>Why the empty-lung hold is so much harder</h2>
+      <p>
+        A <strong>full-lung hold</strong> starts with a large oxygen reserve and a big buffer of air to
+        dilute rising CO₂. An <strong>empty-lung hold</strong> removes both. With your lungs emptied, CO₂
+        concentration climbs almost immediately and the urge to breathe arrives within seconds.
+      </p>
+      <p>
+        That makes the empty-lung number a cleaner read on your genuine <strong>CO₂ tolerance</strong>,
+        stripped of the advantage that simply having large lungs provides. A healthy empty-lung time is
+        roughly <strong>30–50%</strong> of your full-lung time. If your ratio is much lower, your full-lung
+        result is leaning on lung volume, and tolerance work will pay off quickly.
+      </p>
+
+      <h2>The mammalian dive reflex</h2>
+      <p>
+        Humans share an ancient reflex with seals and dolphins. When you hold your breath — especially
+        with cool water on your face — three things happen automatically:
+      </p>
+      <ul>
+        <li><strong>Bradycardia:</strong> your heart rate slows, cutting oxygen demand.</li>
+        <li><strong>Peripheral vasoconstriction:</strong> blood shifts away from limbs toward the heart and brain.</li>
+        <li><strong>Blood shift &amp; a spleen squeeze:</strong> the spleen releases stored oxygen-rich red blood cells.</li>
+      </ul>
+      <p>
+        This is why divers splash cold water on their face before a hold, and why a calm, relaxed hold
+        outlasts a tense one — panic works directly against the reflex.
+      </p>
+
+      <h2>The three phases of a hold</h2>
+      <p>
+        Your live timer names each phase as you cross it, so you learn to read your own body rather than
+        the clock:
+      </p>
+      <ul>
+        <li><strong>Easy phase (0–20s):</strong> oxygen is abundant and CO₂ is still low. Nothing to do but relax.</li>
+        <li><strong>First urge (20–45s):</strong> CO₂ crosses its threshold. The urge is information, not danger.</li>
+        <li><strong>Struggle phase (45s+):</strong> involuntary contractions begin. Trained divers ride these out; you should stop whenever you need to.</li>
+      </ul>
+
+      <h2>A word on danger</h2>
+      <p>
+        Because the alarm is a CO₂ signal, it's possible to trick it — hyperventilating first blows off
+        CO₂ and delays the urge to breathe. This is exactly why hyperventilation is dangerous: it lets
+        oxygen fall to blackout levels <em>before</em> you feel any warning. That's the mechanism behind
+        shallow-water blackout, which kills experienced swimmers every year. Never hyperventilate before a
+        hold, and <strong>never hold your breath in water.</strong> This test uses a gentle, safe pacer for
+        exactly that reason.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Measure your CO₂ tolerance.</h2>
+        <p class="muted">The empty-lung hold is the number that training moves most.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 40px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .prose { max-width: none; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

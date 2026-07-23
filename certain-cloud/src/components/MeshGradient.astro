@@ -1,0 +1,12 @@
+---
+interface Props {
+  soft?: boolean;
+  drift?: boolean;
+  class?: string;
+}
+const { soft = false, drift = true, class: cls = '' } = Astro.props;
+const classes = ['mesh', soft && 'mesh--soft', drift && 'mesh--drift', cls]
+  .filter(Boolean)
+  .join(' ');
+---
+<div class={classes} aria-hidden="true"></div>

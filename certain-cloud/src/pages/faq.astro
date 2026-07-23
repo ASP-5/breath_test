@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Breath-hold test FAQ — common questions answered';
+const description =
+  'Answers to common questions about breath-holding: what a good time is, whether it is safe, how to improve, and why the empty-lung hold matters.';
+
+const faqs = [
+  {
+    q: 'What is a good breath-hold time?',
+    a: 'Most untrained adults hold their breath for 30–60 seconds on a full inhale. Over 90 seconds is good, and 3 minutes or more is elite freediver territory. Empty-lung holds are much shorter — 10–20 seconds is typical.',
+  },
+  {
+    q: 'Is holding my breath dangerous?',
+    a: 'Done seated or lying down on dry land, a normal breath-hold is safe for healthy people — you will simply breathe again well before any real risk. The danger comes from holding your breath in water, or after hyperventilating, which can cause a blackout with no warning. Never do either.',
+  },
+  {
+    q: 'Why is the empty-lung hold so much shorter?',
+    a: 'Emptying your lungs removes your oxygen reserve and the air that dilutes rising carbon dioxide, so the urge to breathe arrives within seconds. That makes it a cleaner measure of your CO₂ tolerance. A healthy empty-lung time is about 30–50% of your full-lung time.',
+  },
+  {
+    q: 'What actually limits how long I can hold my breath?',
+    a: 'Carbon dioxide, not oxygen. The urge to breathe is triggered by rising CO₂ long before your oxygen runs low. That is why relaxation and CO₂-tolerance training extend your time far more than lung size alone.',
+  },
+  {
+    q: 'How can I hold my breath longer?',
+    a: 'Relax completely, breathe with your diaphragm, and never hyperventilate. Train CO₂ tolerance with tables (there is a generator on the Techniques page). Most people add 30–50% within a few weeks.',
+  },
+  {
+    q: 'Should I hyperventilate before holding?',
+    a: 'No. Hyperventilating blows off CO₂ and delays the urge to breathe, which lets your oxygen fall to dangerous levels before you feel any warning. Take only two or three calm breaths, or use the guided pacer.',
+  },
+  {
+    q: 'Is my data private?',
+    a: 'Yes. The test runs entirely in your browser. There is no account and nothing is uploaded — your attempts are saved only in your own device\'s local storage, and you can clear them anytime.',
+  },
+  {
+    q: 'Does age affect breath-hold time?',
+    a: 'Yes. Lung volume and recovery change with age, so the test scales its rating thresholds by age group — enter your age for a fair result.',
+  },
+];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">FAQ</p>
+      <h1 class="display-xl">Questions about breath-holding.</h1>
+      <p class="lead">The things people ask most — with straight answers.</p>
+    </header>
+
+    <div class="faqs">
+      {faqs.map((f) => (
+        <details class="faq">
+          <summary>
+            <span class="faq__q">{f.q}</span>
+            <svg class="faq__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <p class="faq__a">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Still curious? Just try it.</h2>
+        <p class="muted">Two minutes, private, no signup.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 40px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 16px; }
+  .faqs { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--color-hairline); }
+  .faq { border-bottom: 1px solid var(--color-hairline); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 4px; cursor: pointer; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq__q { font-weight: 500; font-size: 16.5px; letter-spacing: -0.01em; color: var(--color-ink); }
+  .faq__chev { color: var(--color-mute); flex: none; transition: transform .2s ease; }
+  .faq[open] .faq__chev { transform: rotate(180deg); }
+  .faq__a { color: var(--color-body); font-size: 15px; line-height: 1.65; margin: 0 0 20px; padding-right: 34px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

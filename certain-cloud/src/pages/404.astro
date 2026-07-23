@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MeshGradient from '../components/MeshGradient.astro';
+---
+
+<Layout title="Page not found — Breath Test" description="That page took a breath and disappeared.">
+  <section class="nf">
+    <MeshGradient soft />
+    <div class="container nf__inner">
+      <p class="eyebrow">404</p>
+      <h1 class="display-xl">This page is holding its breath.</h1>
+      <p class="lead">The page you're after doesn't exist — but the test still does.</p>
+      <div class="nf__cta">
+        <a href="/test" class="btn btn-primary">Start the test</a>
+        <a href="/" class="btn btn-secondary">Back home</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .nf { position: relative; overflow: hidden; }
+  .nf__inner { position: relative; z-index: 1; text-align: center; padding-block: 128px; max-width: 620px; }
+  .nf .eyebrow { margin-bottom: 16px; }
+  .nf .lead { margin-top: 16px; }
+  .nf__cta { display: flex; gap: 12px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+</style>

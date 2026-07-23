@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Terms & Conditions — Breath Test';
+const description = 'Terms of use for Breath Test, a free private breath-hold timer.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Terms & Conditions',
+  description,
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Terms &amp; conditions</p>
+      <h1 class="display-xl">Using Breath Test responsibly.</h1>
+      <p class="lead">
+        By using this site you agree to the terms below. They exist to keep everyone safe and
+        the tool free for anyone who wants it.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Acceptance of terms</h2>
+      <p>
+        By accessing or using Breath Test (<strong>breathtest.com</strong>), you agree to be
+        bound by these terms. If you do not agree, do not use the site.
+      </p>
+
+      <h2>Not medical advice</h2>
+      <p>
+        Breath Test is a general-interest fitness tool. It is not a medical device, does not
+        provide diagnosis, treatment, or clinical measurement, and must not be relied on for
+        health decisions. Always consult a qualified professional before attempting
+        breath-hold exercises, especially if you have any underlying health condition.
+      </p>
+
+      <h2>Safety</h2>
+      <p>
+        You use Breath Test entirely at your own risk. Never hold your breath in or near water,
+        while standing, driving, or in any situation where a loss of consciousness could cause
+        harm. Stop immediately if you feel dizzy, lightheaded, or experience tingling or
+        visual disturbances. Do not hyperventilate before a hold.
+      </p>
+
+      <h2>No liability</h2>
+      <p>
+        Breath Test is provided "as is" without any warranty, express or implied. The
+        operators shall not be liable for any injury, loss, or damage arising from its use.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        Your test data is stored entirely in your browser and never leaves your device. We use
+        <a href="https://plausible.io">Plausible</a> for anonymous, cookieless page-view
+        analytics. See the <a href="/privacy">Privacy Policy</a> for full details.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        These terms may be updated at any time. Continued use after changes constitutes
+        acceptance of the new terms.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Questions?</h2>
+        <p class="muted">We're happy to answer.</p>
+      </div>
+      <a href="/contact" class="btn btn-primary">Contact us</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .prose { max-width: none; margin-top: 32px; }
+  .prose h2 { margin-top: 32px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

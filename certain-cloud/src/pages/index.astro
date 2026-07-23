@@ -172,6 +172,36 @@ const phases = [
     </div>
   </section>
 
+  <!-- Info / legal band -->
+  <section class="container section">
+    <div class="sec-head">
+      <p class="eyebrow">More information</p>
+      <h2 class="display-lg">Everything you need to know.</h2>
+    </div>
+    <div class="info">
+      <a href="/about" class="card info__card">
+        <h3 class="display-sm">About us</h3>
+        <p class="info__body">How the test works, how ratings are calculated, and our safety rules.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/privacy" class="card info__card">
+        <h3 class="display-sm">Privacy policy</h3>
+        <p class="info__body">Your data stays in your browser. Nothing is uploaded anywhere.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/terms" class="card info__card">
+        <h3 class="display-sm">Terms &amp; conditions</h3>
+        <p class="info__body">Disclaimer, liability, and safe use of this tool.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/contact" class="card info__card">
+        <h3 class="display-sm">Contact us</h3>
+        <p class="info__body">Bug reports, feature ideas, or just to say hello.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+    </div>
+  </section>
+
   <!-- Dark polarity band: phases -->
   <section class="band-dark on-dark">
     <div class="container section">
@@ -347,4 +377,13 @@ const phases = [
   @media (max-width: 640px) {
     .two, .feat, .phases { grid-template-columns: 1fr; }
   }
+
+  .info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .info__card { padding: 24px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .info__card:hover { box-shadow: var(--shadow-md); }
+  .info__body { color: var(--color-body); font-size: 14px; line-height: 1.6; margin: 0; }
+  .info__arrow { color: var(--color-mute); font-size: 18px; margin-top: auto; align-self: flex-end; }
+  .info__card:hover .info__arrow { color: var(--color-ink); }
+  @media (max-width: 900px) { .info { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .info { grid-template-columns: 1fr; } }
 </style>

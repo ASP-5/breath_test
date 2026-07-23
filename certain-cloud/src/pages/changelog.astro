@@ -1,0 +1,84 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Changelog — Breath Test';
+const description = 'What\'s new, fixed, and coming next.';
+
+const entries = [
+  {
+    date: '2026-07-23',
+    label: 'Today',
+    items: [
+      'Contact form page with topic selector',
+      'Privacy-respecting Plausible analytics',
+      'Privacy policy page explaining data practices',
+      'Daily-streak tracker with return nudge',
+      'Custom reset modal replacing native confirm()',
+      'Gold star badge on personal-best chart bar',
+      'Phase-timing footnote for first-time users',
+      'Single orb that converts inhale → rest → exhale',
+      'Landing page live animated demo',
+    ],
+  },
+  {
+    date: '2026-07-22',
+    label: 'Earlier',
+    items: [
+      'Rest countdown between holds (skippable)',
+      'Mobile nav "Learn" fold-out group',
+      '100 uplifting affirmations during holds',
+      'Shorter hold instruction text',
+      'Safety warning with blur overlay',
+      'Share button with navigator.share + clipboard',
+      'Glassmorphic Start button inside pulsing orb',
+      'Color-changing orb and live phase labels',
+      'Ambient tone via Web Audio',
+      'Age-adjusted ratings and benchmarks',
+      'Session chart and attempt history',
+    ],
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Changelog</p>
+      <h1 class="display-xl">What's new.</h1>
+      <p class="lead">Every update to Breath Test, logged openly.</p>
+    </header>
+
+    <div class="changelog">
+      {entries.map((e) => (
+        <div class="changelog__group">
+          <time class="changelog__date mono" datetime={e.date}>{e.label} &mdash; {e.date}</time>
+          <ul class="changelog__list">
+            {e.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Something missing?</h2>
+        <p class="muted">Ideas and bug reports are always welcome.</p>
+      </div>
+      <a href="/contact" class="btn btn-primary">Get in touch</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 700px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .changelog { display: flex; flex-direction: column; gap: 32px; }
+  .changelog__date { display: block; font-size: 13px; color: var(--color-mute); margin-bottom: 10px; }
+  .changelog__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .changelog__list li { padding: 10px 14px; background: var(--color-canvas); border-radius: var(--radius-md); font-size: 14px; color: var(--color-body); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

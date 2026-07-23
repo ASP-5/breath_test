@@ -831,6 +831,14 @@ import Safety from './Safety.astro';
       tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '11.5'); tx.setAttribute('font-weight', '600');
       tx.setAttribute('fill', 'var(--color-ink)'); tx.setAttribute('stroke', 'var(--surface)'); tx.setAttribute('stroke-width', '3');
       tx.setAttribute('paint-order', 'stroke'); tx.textContent = fmt(top.val) + 's'; svg.appendChild(tx);
+      /* star badge + gold highlight on personal-best bar (multiple attempts only) */
+      if (mine.length > 1) {
+        const star = document.createElementNS(NS, 'text');
+        star.setAttribute('x', String(top.x + 16)); star.setAttribute('y', String(top.yTop - 8));
+        star.setAttribute('text-anchor', 'middle'); star.setAttribute('font-size', '14');
+        star.setAttribute('fill', '#f5a623'); star.textContent = '★';
+        svg.appendChild(star);
+      }
     }
     host.appendChild(svg);
   }

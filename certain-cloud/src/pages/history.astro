@@ -1,0 +1,239 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MeshGradient from '../components/MeshGradient.astro';
+import { PROTOCOLS, type Protocol } from '../data/standards';
+const title = 'History — your breath test trend';
+const description = 'A private, local-only history of your breath capacity tests with a trend chart.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Breath Test History',
+  description,
+};
+const tabs = [
+  { id: 'bolt', name: 'BOLT' },
+  { id: 'hold', name: 'Max hold' },
+  { id: 'rate', name: 'Breathing rate' },
+];
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <section class="head">
+    <MeshGradient soft />
+    <div class="container head__inner">
+      <p class="eyebrow">History</p>
+      <h1 class="display-xl">Your progress, on this device.</h1>
+      <p class="lead">
+        Every result stays in your browser. Pick a test to see its trend and your last scores.
+      </p>
+    </div>
+  </section>
+
+  <section class="container history">
+    <div class="tabs" role="tablist" aria-label="Choose a test">
+      {tabs.map((t, i) => (
+        <button class="tab" role="tab" id={`tab-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`panel-${t.id}`} data-tab={t.id} type="button">{t.name}</button>
+      ))}
+    </div>
+
+    {tabs.map((t, i) => (
+      <div class="panel" id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+        <div class="card panel__chart">
+          <p class="eyebrow" id={`sub-${t.id}`}></p>
+          <div id={`chart-${t.id}`} class="chart"></div>
+        </div>
+        <div class="card panel__list">
+          <p class="eyebrow">Last results</p>
+          <div id={`list-${t.id}`} class="list"></div>
+        </div>
+        <p class="panel__note" id={`ref-${t.id}`}></p>
+      </div>
+    ))}
+
+    <div class="card-soft empty" id="empty">
+      <p class="empty__title display-sm">No results yet.</p>
+      <p class="empty__body">Run a test and it will show up here as a trend line.</p>
+      <a href="/test" class="btn btn-primary">Start a test</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { PROTOCOLS, REFERENCES, type Protocol } from '../data/standards';
+
+  const KEY = 'bt.capacity.history.v1';
+  type Entry = { protocol: Protocol; value: number; date: string; ts: number };
+  const load = (): Entry[] => {
+    try { const raw = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+  };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const fmt = (p: Protocol, v: number) => (p === 'rate' ? `${v}` : `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}.${Math.floor((v % 1) * 10)}`);
+
+  const all = load();
+  const groups = new Map<Protocol, Entry[]>();
+  for (const e of all) {
+    const arr = groups.get(e.protocol) || [];
+    arr.push(e);
+    groups.set(e.protocol, arr);
+  }
+  for (const p of Object.keys(PROTOCOLS) as Protocol[]) {
+    const arr = (groups.get(p) || []).slice(-20);
+    if (arr.length) render(p, arr);
+    else renderEmpty(p);
+  }
+
+  const total = all.length;
+  if (total === 0) $('empty').hidden = false;
+  else $('empty').hidden = true;
+
+  function renderEmpty(p: Protocol) {
+    const id = `chart-${p}`;
+    const host = $(id);
+    host.innerHTML = '<div class="chart__empty">No attempts yet — this line will appear after your first result.</div>';
+    $(`list-${p}`).innerHTML = '<p class="list__empty">Nothing recorded.</p>';
+    $(`sub-${p}`).textContent = 'No data';
+    $(`ref-${p}`).textContent = REFERENCES[p];
+  }
+
+  function bandOf(p: Protocol, value: number) {
+    return PROTOCOLS[p].bands.find((b) => value >= b.min && (b.max === null || value < b.max)) || PROTOCOLS[p].bands[PROTOCOLS[p].bands.length - 1];
+  }
+
+  function render(p: Protocol, arr: Entry[]) {
+    const def = PROTOCOLS[p];
+    $(`sub-${p}`).textContent = `Latest ${def.short}`;
+    $(`ref-${p}`).textContent = REFERENCES[p];
+
+    /* list */
+    const list = $(`list-${p}`); list.innerHTML = '';
+    const tbl = document.createElement('table');
+    const thead = document.createElement('thead'); const hr = document.createElement('tr');
+    for (const h of ['Date', 'Score', 'Rating']) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
+    thead.appendChild(hr); tbl.appendChild(thead);
+    const tb = document.createElement('tbody');
+    for (const e of arr.slice().reverse()) {
+      const band = bandOf(p, e.value);
+      const tr = document.createElement('tr');
+      for (const cell of [e.date, fmt(p, e.value), band.label]) { const td = document.createElement('td'); td.textContent = cell; tr.appendChild(td); }
+      tb.appendChild(tr);
+    }
+    tbl.appendChild(tb); list.appendChild(tbl);
+
+    /* chart */
+    const host = $(`chart-${p}`); host.innerHTML = '';
+    const n = arr.length;
+    if (n < 1) return;
+
+    const W = 900, H = 260, padL = 52, padR = 16, padT = 20, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const vals = arr.map((e) => e.value);
+    const maxV = Math.max(...vals, p === 'rate' ? 25 : 60);
+    const step = maxV <= 60 ? 15 : maxV <= 120 ? 30 : 60;
+    const yMax = Math.ceil(maxV / step) * step;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Trend of ${def.name} results`);
+    const y = (v: number) => padT + plotH - (v / yMax) * plotH;
+
+    for (let v = 0; v <= yMax; v += step) {
+      const ln = document.createElementNS(NS, 'line');
+      ln.setAttribute('x1', String(padL)); ln.setAttribute('x2', String(W - padR));
+      ln.setAttribute('y1', String(y(v))); ln.setAttribute('y2', String(y(v)));
+      ln.setAttribute('stroke', v === 0 ? 'var(--baseline)' : 'var(--grid)');
+      svg.appendChild(ln);
+      const tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', String(padL - 8)); tx.setAttribute('y', String(y(v) + 4));
+      tx.setAttribute('text-anchor', 'end'); tx.setAttribute('font-size', '11'); tx.setAttribute('fill', 'var(--muted)');
+      tx.textContent = p === 'rate' ? `${v}` : `${v}s`;
+      svg.appendChild(tx);
+    }
+
+    const x = (i: number) => (n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
+    const pts = vals.map((v, i) => ({ x: x(i), y: y(v), e: arr[i] }));
+
+    /* area */
+    const area = document.createElementNS(NS, 'path');
+    const line = document.createElementNS(NS, 'path');
+    const d = pts.map((p2, i) => `${i === 0 ? 'M' : 'L'}${p2.x.toFixed(1)},${p2.y.toFixed(1)}`).join(' ');
+    line.setAttribute('d', d);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', def.color);
+    line.setAttribute('stroke-width', '2');
+    area.setAttribute('d', `${d} L${pts[pts.length - 1].x.toFixed(1)},${y(0)} L${pts[0].x.toFixed(1)},${y(0)} Z`);
+    area.setAttribute('fill', def.soft);
+    area.setAttribute('opacity', '0.5');
+    svg.appendChild(area);
+    svg.appendChild(line);
+
+    /* points + labels + best star */
+    const best = arr.reduce((a, b) => (b.value > a.value ? b : a));
+    pts.forEach((p2, i) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', String(p2.x)); c.setAttribute('cy', String(p2.y)); c.setAttribute('r', '3.5');
+      c.setAttribute('fill', def.color);
+      c.setAttribute('stroke', 'var(--surface)'); c.setAttribute('stroke-width', '1.5');
+      svg.appendChild(c);
+      if (p2.e === best) {
+        const star = document.createElementNS(NS, 'text');
+        star.setAttribute('x', String(p2.x + 9)); star.setAttribute('y', String(p2.y - 6));
+        star.setAttribute('text-anchor', 'middle'); star.setAttribute('font-size', '12'); star.setAttribute('fill', '#f5a623');
+        star.textContent = '★'; svg.appendChild(star);
+      }
+      const showLabel = n <= 12 || i % 2 === 0;
+      const tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', String(p2.x)); tx.setAttribute('y', String(H - 12));
+      tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '10.5'); tx.setAttribute('fill', 'var(--muted)');
+      tx.textContent = showLabel ? new Date(p2.e.ts).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }) : '';
+      svg.appendChild(tx);
+    });
+
+    host.appendChild(svg);
+  }
+
+  /* tabs */
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      document.querySelectorAll<HTMLElement>('.panel').forEach((p) => { p.hidden = p.id !== `panel-${btn.dataset.tab}`; });
+    });
+  });
+</script>
+
+<style>
+  .head { position: relative; overflow: hidden; border-bottom: 1px solid var(--color-hairline); }
+  .head__inner { position: relative; z-index: 1; padding-block: 72px 48px; max-width: 640px; }
+  .head .eyebrow { margin-bottom: 14px; }
+  .head .lead { margin-top: 16px; }
+
+  .history { padding-block: 32px 96px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 24px; }
+  .tab {
+    font-size: 14px; color: var(--color-body); cursor: pointer;
+    padding: 8px 18px; border-radius: 999px; border: 1px solid var(--color-hairline); background: var(--color-canvas);
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  }
+  .tab:hover { color: var(--color-ink); border-color: var(--color-hairline-strong); }
+  .tab[aria-selected='true'] { color: var(--color-on-primary); background: var(--color-ink); border-color: var(--color-ink); }
+
+  .panel { display: flex; flex-direction: column; gap: 16px; }
+  .panel__chart { padding: 24px; }
+  .panel__list { padding: 24px; }
+  .panel__note { color: var(--color-mute); font-size: 12.5px; }
+
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart__empty { color: var(--color-mute); font-size: 14px; padding: 40px 0; text-align: center; }
+  .list table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .list th { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 8px; }
+  .list td { padding: 8px; border-bottom: 1px solid var(--color-hairline); font-variant-numeric: tabular-nums; color: var(--color-body); }
+  .list__empty { color: var(--color-mute); font-size: 13.5px; }
+
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 48px 24px; margin-top: 24px; }
+  .empty__title { margin: 0; }
+  .empty__body { color: var(--color-body); font-size: 14.5px; margin: 0 0 8px; }
+
+  @media (max-width: 640px) { .head__inner { padding-block: 48px 32px; } }
+</style>

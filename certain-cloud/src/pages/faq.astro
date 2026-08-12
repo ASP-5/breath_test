@@ -1,22 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const title = 'Breath-hold test FAQ — common questions answered';
+const title = 'Breath test FAQ — common questions answered';
 const description =
-  'Answers to common questions about breath-holding: what a good time is, whether it is safe, how to improve, and why the empty-lung hold matters.';
+  'Answers to common questions about the breath capacity tests: BOLT, maximum hold, and resting breathing rate — what good scores look like, whether it is safe, and how to improve.';
 
 const faqs = [
   {
     q: 'What is a good breath-hold time?',
-    a: 'Most untrained adults hold their breath for 30–60 seconds on a full inhale. Over 90 seconds is good, and 3 minutes or more is elite freediver territory. Empty-lung holds are much shorter — 10–20 seconds is typical.',
+    a: 'Most untrained adults hold their breath for 30–60 seconds on a full inhale. Over 90 seconds is good, and 3 minutes or more is elite freediver territory. On the BOLT (CO₂ tolerance) test, 20–40 seconds is average and 40–60 is good. A healthy resting breathing rate is 12–20 breaths per minute.',
   },
   {
     q: 'Is holding my breath dangerous?',
-    a: 'Done seated or lying down on dry land, a normal breath-hold is safe for healthy people — you will simply breathe again well before any real risk. The danger comes from holding your breath in water, or after hyperventilating, which can cause a blackout with no warning. Never do either.',
+    a: 'Done seated or lying down on dry land, a normal breath-hold is safe for healthy people — you will simply breathe again well before any real risk. The danger comes from holding your breath in water, or after hyperventilating, which can cause a blackout with no warning. Never do either. Always answer the safety screening honestly and have a partner present for maximum holds.',
   },
   {
-    q: 'Why is the empty-lung hold so much shorter?',
-    a: 'Emptying your lungs removes your oxygen reserve and the air that dilutes rising carbon dioxide, so the urge to breathe arrives within seconds. That makes it a cleaner measure of your CO₂ tolerance. A healthy empty-lung time is about 30–50% of your full-lung time.',
+    q: 'What is the BOLT test?',
+    a: 'BOLT stands for Body Oxygen Level Test. You take a normal, small exhale, then time how long until your first urge to breathe — not the maximum you can hold. It is a direct read on CO₂ tolerance and chronic over-breathing, and it responds to training within days.',
+  },
+  {
+    q: 'Why does the resting breathing rate matter?',
+    a: 'Lower resting rates generally mean better respiratory economy. Counting your breaths for 60 seconds is a simple, hardware-free way to track how relaxed and efficient your breathing is — best measured first thing in the morning, before coffee.',
   },
   {
     q: 'What actually limits how long I can hold my breath?',
@@ -24,19 +28,19 @@ const faqs = [
   },
   {
     q: 'How can I hold my breath longer?',
-    a: 'Relax completely, breathe with your diaphragm, and never hyperventilate. Train CO₂ tolerance with tables (there is a generator on the Techniques page). Most people add 30–50% within a few weeks.',
+    a: 'Relax completely, breathe with your diaphragm, and never hyperventilate. Train CO₂ tolerance with tables (there is a generator on the Techniques page). Most people add 30–50% within a few weeks. Retest the BOLT daily and the max hold at most 1–2 times per week.',
   },
   {
     q: 'Should I hyperventilate before holding?',
-    a: 'No. Hyperventilating blows off CO₂ and delays the urge to breathe, which lets your oxygen fall to dangerous levels before you feel any warning. Take only two or three calm breaths, or use the guided pacer.',
+    a: 'No. Hyperventilating blows off CO₂ and delays the urge to breathe, which lets your oxygen fall to dangerous levels before you feel any warning. Take only two or three calm breaths before a max hold.',
   },
   {
     q: 'Is my data private?',
-    a: 'Yes. The test runs entirely in your browser. There is no account and nothing is uploaded — your attempts are saved only in your own device\'s local storage, and you can clear them anytime.',
+    a: 'Yes. The tests run entirely in your browser. There is no account and nothing is uploaded — your results are saved only in your own device\'s local storage, and you can clear them anytime from the history page.',
   },
   {
-    q: 'Does age affect breath-hold time?',
-    a: 'Yes. Lung volume and recovery change with age, so the test scales its rating thresholds by age group — enter your age for a fair result.',
+    q: 'How often should I rest between tests?',
+    a: 'The max hold requires at least twice the hold duration of rest before a retry — the tool enforces this for you. The BOLT and breathing-rate tests can be done daily.',
   },
 ];
 

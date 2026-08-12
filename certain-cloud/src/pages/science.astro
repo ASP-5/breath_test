@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 
 const title = 'The science of breath-holding — CO₂, O₂ and the dive reflex';
 const description =
-  'What actually limits how long you can hold your breath? Carbon dioxide, not oxygen. Learn the physiology of apnea: the urge to breathe, the mammalian dive reflex, and why empty-lung holds are harder.';
+  'What actually limits how long you can hold your breath? Carbon dioxide, not oxygen. Learn the physiology of apnea: the urge to breathe, the mammalian dive reflex, and why the BOLT test measures CO₂ tolerance.';
 
 const jsonld = {
   '@context': 'https://schema.org',
@@ -22,7 +22,7 @@ const jsonld = {
       <p class="lead">
         The burning urge to inhale during a breath-hold is driven almost entirely by rising
         carbon&nbsp;dioxide — not by falling oxygen. Understanding that one fact changes how you train,
-        and what your two hold times actually mean.
+        and what each of the three tests actually means.
       </p>
     </header>
 
@@ -41,17 +41,18 @@ const jsonld = {
         are what extend your time.
       </p>
 
-      <h2>Why the empty-lung hold is so much harder</h2>
+      <h2>Why the BOLT test is a pure CO₂ read</h2>
       <p>
-        A <strong>full-lung hold</strong> starts with a large oxygen reserve and a big buffer of air to
-        dilute rising CO₂. An <strong>empty-lung hold</strong> removes both. With your lungs emptied, CO₂
-        concentration climbs almost immediately and the urge to breathe arrives within seconds.
+        The BOLT test times how long you last from a <strong>normal exhale</strong> to the <em>first</em>
+        urge to breathe. Because you start with empty lungs and stop early, the number is stripped of
+        oxygen reserve and lung volume — it isolates your body's sensitivity to rising CO₂. That is
+        precisely the signal that controls your breath-hold too, so a low BOLT explains why your max
+        hold ends early even when your lungs feel fine.
       </p>
       <p>
-        That makes the empty-lung number a cleaner read on your genuine <strong>CO₂ tolerance</strong>,
-        stripped of the advantage that simply having large lungs provides. A healthy empty-lung time is
-        roughly <strong>30–50%</strong> of your full-lung time. If your ratio is much lower, your full-lung
-        result is leaning on lung volume, and tolerance work will pay off quickly.
+        A healthy BOLT score is <strong>20–40 seconds</strong> (the average for most people). Scores
+        below 10 indicate chronic over-breathing; 40–60 is the territory of many athletes. Because it
+        responds within days, it is the ideal daily feedback instrument.
       </p>
 
       <h2>The mammalian dive reflex</h2>
@@ -69,16 +70,13 @@ const jsonld = {
         outlasts a tense one — panic works directly against the reflex.
       </p>
 
-      <h2>The three phases of a hold</h2>
+      <h2>The resting breathing rate is a cheap stress gauge</h2>
       <p>
-        Your live timer names each phase as you cross it, so you learn to read your own body rather than
-        the clock:
+        Counting your resting breaths per minute is one of the simplest signals of breathing economy.
+        Healthy adults average <strong>12–20 breaths/min</strong>. Lower rates (8–12) typically indicate
+        efficient, athletic breathing; persistently higher rates at rest can signal stress or chronic
+        over-breathing. Measured first thing in the morning, it trends with your conditioning over weeks.
       </p>
-      <ul>
-        <li><strong>First phase:</strong> oxygen is abundant and CO₂ is still low. Nothing to do but relax.</li>
-        <li><strong>Second phase:</strong> CO₂ crosses its threshold. The urge to breathe is information, not danger.</li>
-        <li><strong>Third phase:</strong> involuntary diaphragm contractions begin. Trained divers ride these out; you should stop whenever you need to.</li>
-      </ul>
 
       <h2>A word on danger</h2>
       <p>
@@ -86,17 +84,16 @@ const jsonld = {
         CO₂ and delays the urge to breathe. This is exactly why hyperventilation is dangerous: it lets
         oxygen fall to blackout levels <em>before</em> you feel any warning. That's the mechanism behind
         shallow-water blackout, which kills experienced swimmers every year. Never hyperventilate before a
-        hold, and <strong>never hold your breath in water.</strong> This test uses a gentle, safe pacer for
-        exactly that reason.
+        hold, never hold your breath in water, and always have a partner present for maximum holds.
       </p>
     </div>
 
     <div class="cta card-soft">
       <div>
         <h2 class="display-sm">Measure your CO₂ tolerance.</h2>
-        <p class="muted">The empty-lung hold is the number that training moves most.</p>
+        <p class="muted">The BOLT test is the number that training moves most.</p>
       </div>
-      <a href="/test" class="btn btn-primary">Start the test</a>
+      <a href="/test" class="btn btn-primary">Start a test</a>
     </div>
   </article>
 </Layout>

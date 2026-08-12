@@ -88,6 +88,32 @@ import Safety from './Safety.astro';
         </div>
       </div>
 
+      <div class="card summary__block profile" id="profileBlock">
+        <div class="profile__head">
+          <div>
+            <p class="eyebrow">Your breath profile</p>
+            <div class="profile__type">
+              <span class="profile__dot" id="profileDot" aria-hidden="true"></span>
+              <h3 class="display-sm profile__name" id="profileName">—</h3>
+              <span class="profile__code mono" id="profileCode"></span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="profileCopyBtn" type="button">Copy profile</button>
+        </div>
+        <div class="traits" id="traits"></div>
+        <div class="profile__columns">
+          <div class="profile__col">
+            <p class="eyebrow profile__col-title">Strengths</p>
+            <ul class="profile__list" id="profileStrengths"></ul>
+          </div>
+          <div class="profile__col">
+            <p class="eyebrow profile__col-title">Grow here</p>
+            <ul class="profile__list" id="profileWeaknesses"></ul>
+          </div>
+        </div>
+        <p class="profile__note" id="profileNote"></p>
+      </div>
+
       <div class="card summary__block">
         <div class="chart-head">
           <div class="legend">
@@ -300,6 +326,42 @@ import Safety from './Safety.astro';
 
   .verdict { font-size: 14.5px; color: var(--color-body); line-height: 1.7; margin: 0; }
   .verdict b { color: var(--color-ink); font-weight: 600; }
+
+  /* ---- breath profile (16Personalities-inspired) ---- */
+  .profile__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .profile__type { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .profile__dot { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+  .profile__name { margin: 0; }
+  .profile__code {
+    font-size: 12.5px; color: var(--color-mute);
+    border: 1px solid var(--color-hairline); border-radius: var(--radius-pill);
+    padding: 4px 10px; letter-spacing: 0.08em;
+  }
+  .traits { display: grid; gap: 16px; margin-top: 22px; }
+  .trait__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 6px; }
+  .trait__lbl { color: var(--color-body); font-weight: 600; }
+  .trait__pct { color: var(--color-ink); font-weight: 600; }
+  .trait__bar { height: 8px; border-radius: 999px; overflow: hidden; background: var(--color-canvas-soft-2); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+  .trait__bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--color-grad-develop-start), var(--color-grad-preview-start)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .trait__bar > div { transition: width .6s cubic-bezier(.4,0,.2,1); }
+  }
+  .trait__ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--color-mute); margin-top: 4px; }
+  .profile__columns { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 26px; }
+  .profile__col-title { margin-bottom: 10px; }
+  .profile__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .profile__list li { font-size: 13.5px; color: var(--color-body); line-height: 1.5; padding-left: 18px; position: relative; }
+  .profile__list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+  .profile__col:first-child .profile__list li::before { background: var(--color-empty); }
+  .profile__col:last-child .profile__list li::before { background: var(--color-warning); }
+  .profile__note {
+    margin-top: 22px; font-size: 13.5px; color: var(--color-body); line-height: 1.6;
+    background: var(--color-canvas-soft); border-radius: var(--radius-md);
+    padding: 12px 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  @media (max-width: 640px) {
+    .profile__columns { grid-template-columns: 1fr; }
+  }
 
   .tool.is-live .agerow,
   .tool.is-live :global(.safety),
@@ -798,6 +860,7 @@ import Safety from './Safety.astro';
     $('meter2').setAttribute('aria-label', `Empty-lung best ${b2 ?? 0} of ${e2} seconds`);
 
     renderChart(); renderTable(); renderVerdict(b1, b2);
+    if (b1 !== null && b2 !== null) renderProfile(b1, b2);
     renderStreak();
   }
 
@@ -949,6 +1012,74 @@ import Safety from './Safety.astro';
   // app-authored strings only (no user input) — safe to assign as HTML
   function renderVerdict(b1: number | null, b2: number | null) { $('verdict').innerHTML = verdictText(b1, b2); }
 
+  /* ---------- breath profile (16Personalities-inspired) ---------- */
+  const TRAITS = [
+    { id: 'co2', label: 'CO₂ tolerance', low: 'Coast', high: 'Steel' },
+    { id: 'volume', label: 'Lung volume', low: 'Compact', high: 'Capacious' },
+    { id: 'ratio', label: 'Empty ÷ full', low: 'O₂-hungry', high: 'Tolerant' },
+    { id: 'consistency', label: 'Consistency', low: 'Explorer', high: 'Ritualist' },
+  ];
+  const PROFILES = [
+    { name: 'The Deep Diver', color: 'var(--color-empty)', min: 0.6, desc: 'Your empty-lung hold is strong relative to your full-lung time — you ride CO₂ with remarkable calm. This is the mark of genuine tolerance, not just big lungs.' },
+    { name: 'The Air Enthusiast', color: 'var(--color-full)', min: 0, desc: 'You favour the full-lung hold and your empty-lung time has clear headroom. Training the exhale side will unlock tolerance your lungs are already equipped for.' },
+    { name: 'The Quiet Pro', color: 'var(--color-grad-preview-start)', min: 0.45, desc: 'A balanced profile — solid volume, solid tolerance. Small, consistent improvements on either side will compound quickly.' },
+    { name: 'The Builder', color: 'var(--color-grad-ship-start)', min: 0.3, desc: 'Early innings: both numbers are building. The fastest gains in breath-holding come in the first weeks of relaxed, consistent practice.' },
+  ];
+
+  function breathProfile(b1: number, b2: number) {
+    const ratio = b2 / b1;
+    const profile = PROFILES.find((p) => ratio >= p.min) || PROFILES[0];
+    const co2 = Math.min(100, Math.round((b2 / SCALES[2].elite) * 100));
+    const volume = Math.min(100, Math.round((b1 / SCALES[1].elite) * 100));
+    const ratioT = Math.min(100, Math.round((ratio / 0.5) * 100));
+    const all = [...state.attempts.map((a) => a.seconds)];
+    const mean = all.reduce((s, x) => s + x, 0) / all.length;
+    const variance = all.reduce((s, x) => s + (x - mean) ** 2, 0) / all.length;
+    const cv = mean ? Math.sqrt(variance) / mean : 0;
+    const consistency = Math.max(0, Math.min(100, Math.round(100 - cv * 220)));
+    return { profile, traits: { co2, volume, ratio: ratioT, consistency } };
+  }
+
+  function renderProfile(b1: number, b2: number) {
+    const { profile, traits } = breathProfile(b1, b2);
+    const dot = $('profileDot');
+    dot.style.background = profile.color;
+    dot.style.boxShadow = `0 0 0 3px ${profile.color}33`;
+    $('profileName').textContent = profile.name;
+    $('profileNote').textContent = profile.desc;
+    $('profileCode').textContent =
+      (traits.co2 >= 50 ? 'S' : 'C') + (traits.volume >= 50 ? 'V' : 'v') + (traits.ratio >= 50 ? 'T' : 'h') + (traits.consistency >= 50 ? 'R' : 'x');
+
+    const host = $('traits'); host.innerHTML = '';
+    for (const t of TRAITS) {
+      const pct = traits[t.id as keyof typeof traits];
+      const row = document.createElement('div'); row.className = 'trait';
+      const head = document.createElement('div'); head.className = 'trait__head';
+      const lbl = document.createElement('span'); lbl.className = 'trait__lbl'; lbl.textContent = t.label;
+      const pctEl = document.createElement('span'); pctEl.className = 'trait__pct tnum'; pctEl.textContent = pct + '%';
+      head.append(lbl, pctEl); row.appendChild(head);
+      const bar = document.createElement('div'); bar.className = 'trait__bar';
+      const fill = document.createElement('div'); fill.style.width = pct + '%'; bar.appendChild(fill); row.appendChild(bar);
+      const ends = document.createElement('div'); ends.className = 'trait__ends mono';
+      const lo = document.createElement('span'); lo.textContent = t.low;
+      const hi = document.createElement('span'); hi.textContent = t.high;
+      ends.append(lo, hi); row.appendChild(ends);
+      host.appendChild(row);
+    }
+    $('profileStrengths').innerHTML = ''; $('profileWeaknesses').innerHTML = '';
+    const add = (list: 'profileStrengths' | 'profileWeaknesses', text: string) => {
+      const li = document.createElement('li'); li.textContent = text; $(list).appendChild(li);
+    };
+    if (traits.co2 >= 50) add('profileStrengths', 'Calm, measured control under rising CO₂ — you stay composed when the urge to breathe peaks.');
+    else add('profileWeaknesses', 'The CO₂ signal hits you early; regular relaxed practice extends your empty-lung time fastest.');
+    if (traits.volume >= 50) add('profileStrengths', 'A generous full-lung reserve gives you a naturally strong first hold.');
+    else add('profileWeaknesses', 'Your full-lung capacity is still building — volume responds well to consistent training.');
+    if (traits.ratio >= 50) add('profileStrengths', 'Excellent tolerance-to-volume balance — the marker of real adaptive capacity.');
+    else add('profileWeaknesses', 'Your empty-lung number trails your full-lung one; tolerance, not capacity, is the lever to pull.');
+    if (traits.consistency >= 50) add('profileStrengths', 'Repeatable, steady results — a reliable baseline to track progress against.');
+    else add('profileWeaknesses', 'Your times swing more than they should; standardising rest and technique will firm them up.');
+  }
+
   /* ---------- age input ---------- */
   const ageInput = $('ageInput') as HTMLInputElement;
   const ageHint = $('ageHint');
@@ -1001,6 +1132,21 @@ import Safety from './Safety.astro';
     if (b1 !== null && b2 !== null) lines.push(`Empty ÷ full ratio: ${Math.round((b2 / b1) * 100)}%`);
     const text = lines.join('\n');
     try { await navigator.clipboard.writeText(text); const btn = $('copyBtn'); const old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = old), 1600); }
+    catch { alert(text); }
+  });
+  $('profileCopyBtn').addEventListener('click', async () => {
+    const b1 = best(1), b2 = best(2);
+    const { profile, traits } = b1 !== null && b2 !== null ? breathProfile(b1, b2) : { profile: PROFILES[0], traits: { co2: 0, volume: 0, ratio: 0, consistency: 0 } };
+    const lines = [`My Breath Profile: ${profile.name} — breathtest.com`];
+    if (b1 !== null && b2 !== null) {
+      lines.push(`CO₂ tolerance:    ${traits.co2}% Steel ↔ Coast`);
+      lines.push(`Lung volume:      ${traits.volume}% Capacious ↔ Compact`);
+      lines.push(`Empty ÷ full:     ${traits.ratio}% Tolerant ↔ O₂-hungry`);
+      lines.push(`Consistency:      ${traits.consistency}% Ritualist ↔ Explorer`);
+      lines.push(`Best holds: ${fmt(b1)}s full / ${fmt(b2)}s empty`);
+    }
+    const text = lines.join('\n');
+    try { await navigator.clipboard.writeText(text); const btn = $('profileCopyBtn'); const old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = old), 1600); }
     catch { alert(text); }
   });
   function shareText(): string {

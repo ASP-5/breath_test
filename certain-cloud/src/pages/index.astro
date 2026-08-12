@@ -12,7 +12,7 @@ const jsonld = [
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description:
-      'A free, private breath-hold test. Time your full-lung and empty-lung holds, get an age-adjusted rating and track your CO₂ tolerance over time.',
+      'A free, private breath capacity test. Measure your CO₂ tolerance (BOLT), maximum breath hold, and resting breathing rate — rated against reference bands and tracked over time.',
   },
   {
     '@context': 'https://schema.org',
@@ -24,24 +24,45 @@ const jsonld = [
 
 const features = [
   {
-    title: 'Two holds, one instrument',
-    body: 'Measure a full-lung hold and an empty-lung hold. Together they separate lung volume from real CO₂ tolerance.',
+    title: 'Three tests, one instrument',
+    body: 'Measure CO₂ tolerance (BOLT), a maximum hold, and your resting breathing rate — three ways to read how your body handles breath.',
     icon: 'M4 12h4l2-6 4 12 2-6h4',
   },
   {
-    title: 'Age-adjusted ratings',
-    body: 'Enter your age and every result is rated against a fair benchmark for your group — from below average to elite.',
+    title: 'Rated against reference bands',
+    body: 'Every result is scored against published population bands — from severely over-breathing to elite endurance territory.',
     icon: 'M12 3v18M5 12l7-4 7 4',
   },
   {
-    title: 'Real-time phase coaching',
-    body: 'A color-changing orb and live phase labels guide you through each second of the hold — no stopwatch staring required.',
+    title: 'Guided, hands-free timing',
+    body: 'A 3-2-1 countdown, live timer, vibration cues on mobile, and a mandatory rest timer after max holds. Press Space to stop.',
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z',
   },
   {
     title: 'Private and offline',
     body: 'Everything runs in your browser. No account, no upload — your times are saved only on your device.',
     icon: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z',
+  },
+];
+
+const tests = [
+  {
+    name: 'BOLT test',
+    short: 'CO₂ tolerance',
+    body: 'Time from a normal exhale to the first urge to breathe. A direct read on chronic over-breathing.',
+    href: '/test',
+  },
+  {
+    name: 'Maximum breath hold',
+    short: 'Oxygen tolerance',
+    body: 'How long you can hold after a full, comfortable inhale. Oxygen and CO₂ tolerance together.',
+    href: '/test',
+  },
+  {
+    name: 'Resting breathing rate',
+    short: 'Breaths per minute',
+    body: 'Count your resting breaths over 60 seconds. Lower is usually better respiratory economy.',
+    href: '/test',
   },
 ];
 
@@ -66,8 +87,8 @@ const phases = [
         <span class="grad-text">hold your breath?</span>
       </h1>
       <p class="lead hero__lead">
-        A precise, private breath-hold test. Time your full-lung and empty-lung holds,
-        get an age-adjusted rating, and watch your CO₂ tolerance climb over weeks.
+        Three duration-based breath tests — CO₂ tolerance, a maximum hold, and your resting
+        breathing rate. Every result rated against reference bands, saved privately on this device.
       </p>
       <div class="hero__cta">
         <a href="/test" class="btn btn-primary">Start the test</a>
@@ -111,29 +132,21 @@ const phases = [
     </div>
   </section>
 
-  <!-- Two tests explainer -->
+  <!-- Three tests explainer -->
   <section class="container section">
     <div class="sec-head">
-      <p class="eyebrow">The two measurements</p>
-      <h2 class="display-lg">One breath tells you volume. Two tells you tolerance.</h2>
+      <p class="eyebrow">The three measurements</p>
+      <h2 class="display-lg">Three tests. Three different answers.</h2>
     </div>
     <div class="two">
-      <article class="card two__card">
-        <span class="chip"><span class="dot" style="background:var(--color-full)"></span>Full-lung hold</span>
-        <p class="two__lead">Inhale fully, then hold.</p>
-        <p class="two__body">
-          The classic breath-hold. It rewards a big, relaxed set of lungs and a steady mind —
-          the number most people mean when they say "I can hold my breath for…".
-        </p>
-      </article>
-      <article class="card two__card">
-        <span class="chip"><span class="dot" style="background:var(--color-empty)"></span>Empty-lung hold</span>
-        <p class="two__lead">Exhale fully, then hold.</p>
-        <p class="two__body">
-          Far harder, and far more revealing. With no oxygen reserve to lean on, this hold
-          exposes your true tolerance to rising carbon dioxide — the thing training actually improves.
-        </p>
-      </article>
+      {tests.map((t) => (
+        <article class="card two__card">
+          <span class="chip"><span class="dot" style="background:var(--color-full)"></span>{t.short}</span>
+          <p class="two__lead">{t.name}</p>
+          <p class="two__body">{t.body}</p>
+          <a href={t.href} class="link two__link">Run this test &rarr;</a>
+        </article>
+      ))}
     </div>
   </section>
 
@@ -163,7 +176,7 @@ const phases = [
     <div class="card-soft testimonial__card">
       <svg class="testimonial__quote" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5H2v8h2c0 6-1 7-1 8h0zM13 21c3 0 7-1 7-8V5h-8v8h2c0 6-1 7-1 8h0z" fill="currentColor"/></svg>
       <blockquote class="testimonial__text">
-        "I used to just guess. Now I can actually see my CO₂ tolerance improving week over week. The empty-lung test is humbling."
+        "I used to just guess. Now I can see my CO₂ tolerance and my resting rate improving week over week. The BOLT test is humbling."
       </blockquote>
       <div class="testimonial__attribution">
         <span class="chip">verified user</span>
@@ -240,14 +253,14 @@ const phases = [
     const el = document.getElementById('heroStat');
     if (!el) return;
     try {
-      const raw = localStorage.getItem('breath-test-state');
-      if (!raw) { el.textContent = 'New here? Try your first hold →'; return; }
+      const raw = localStorage.getItem('bt.capacity.history.v1');
+      if (!raw) { el.textContent = 'New here? Try your first test →'; return; }
       const state = JSON.parse(raw);
-      const n = state.attempts?.length ?? 0;
-      if (n === 0) { el.textContent = 'New here? Try your first hold →'; return; }
-      const label = n === 1 ? 'hold' : 'holds';
+      const n = Array.isArray(state) ? state.length : 0;
+      if (n === 0) { el.textContent = 'New here? Try your first test →'; return; }
+      const label = n === 1 ? 'test' : 'tests';
       el.innerHTML = `<span class="hero__stat-has">✔</span> You've recorded <strong>${n}</strong> ${label} so far`;
-    } catch { el.textContent = 'New here? Try your first hold →'; }
+    } catch { el.textContent = 'New here? Try your first test →'; }
   })();
 </script>
 
@@ -271,10 +284,11 @@ const phases = [
   .sec-head .eyebrow { margin-bottom: 14px; }
   .sec-head .lead { margin-top: 14px; }
 
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .two { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .two__card { padding: 28px; }
   .two__lead { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; margin: 16px 0 8px; }
   .two__body { color: var(--color-body); font-size: 15px; line-height: 1.65; margin: 0; }
+  .two__link { font-size: 14px; display: inline-block; margin-top: 14px; }
 
   .feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
   .feat__card { padding: 24px; }

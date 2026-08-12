@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Safety Guide — Breath Test';
+const description = 'Blackout risks, contraindications, and safe practice rules for breath-hold testing.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Safety Guide',
+  description,
+};
+
+const rules = [
+  { title: 'Never in or near water', body: 'Do all breath-hold testing on dry land, seated or lying down. Water blackout is silent and fatal.' },
+  { title: 'Sit down first', body: 'Hold on land, seated or lying. Never while standing, walking, or driving — fainting has no warning.' },
+  { title: 'No hyperventilation', body: 'Never take rapid or forced breaths before a hold. Hyperventilation removes the CO₂ "urge" and can cause blackout with zero warning.' },
+  { title: 'Always have a partner for max holds', body: 'The maximum hold test should be done with someone present who knows what to look for. Blackout can occur with no warning.' },
+  { title: 'Stop at the first warning signs', body: 'Dizziness, lightheadedness, seeing spots, tingling lips or fingers — stop immediately and breathe normally.' },
+  { title: 'Respect the rest period', body: 'Rest at least twice the hold duration before a repeat. Never chain holds back to back.' },
+];
+
+const contraindications = [
+  'Pregnancy',
+  'Heart or lung disease',
+  'High blood pressure',
+  'Epilepsy',
+  'A respiratory infection (cold, flu, COVID)',
+  'A history of fainting or blackout from breath-holding',
+  'Under 18, without parental consent',
+];
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Safety</p>
+      <h1 class="display-xl">Breathe safely, always.</h1>
+      <p class="lead">
+        Breath-holding is safe for most healthy people — until it is not. These rules are
+        the difference between a useful training tool and a risk you never needed to take.
+      </p>
+    </header>
+
+    <div class="rules">
+      {rules.map((r, i) => (
+        <div class="card-soft rule">
+          <span class="rule__num mono">0{i + 1}</span>
+          <div>
+            <h2 class="display-sm rule__title">{r.title}</h2>
+            <p class="rule__body">{r.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="prose">
+      <h2>Do not test if any of these apply</h2>
+      <ul>
+        {contraindications.map((c) => <li>{c}</li>)}
+      </ul>
+      <p>
+        If you answer yes to any screening question, please consult a qualified healthcare
+        professional before breath-hold training. The tool lets you record your consent to
+        continue, but that consent cannot remove the underlying risk.
+      </p>
+
+      <h2>What blackout looks like</h2>
+      <p>
+        Hypoxic syncope happens when oxygen in the blood drops too low for consciousness —
+        often right at the end of a long hold, or during recovery when the urge to breathe
+        suddenly disappears. It can be silent: the person slumps over with no warning.
+        A partner's job is to catch them, lower them to the floor, and support normal
+        breathing — never to intervene inside their airway.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Ready — and seated?</h2>
+        <p class="muted">Choose a test when you are calm and comfortable.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 860px; }
+  .page__head { margin-bottom: 40px; max-width: 640px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px; }
+  .rule { display: flex; gap: 16px; padding: 20px; }
+  .rule__num { color: var(--color-mute); font-size: 12px; }
+  .rule__title { margin: 2px 0 6px; }
+  .rule__body { color: var(--color-body); font-size: 14px; line-height: 1.6; margin: 0; }
+
+  .prose { max-width: 66ch; }
+  .prose ul { padding-left: 20px; }
+
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+
+  @media (max-width: 640px) { .rules { grid-template-columns: 1fr; } }
+</style>

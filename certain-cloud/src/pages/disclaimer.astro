@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Medical Disclaimer — Breath Test';
+const description = 'Breath Test is an educational and training tool only. It is not a medical device and does not provide medical diagnosis, treatment, or advice.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Medical Disclaimer',
+  description,
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Disclaimer</p>
+      <h1 class="display-xl">Not a medical device.</h1>
+      <p class="lead">
+        Breath Test is an educational and training tool only. It is not a medical device
+        and does not provide medical diagnosis, treatment, or advice.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>In plain terms</h2>
+      <p>
+        The scores this tool produces are not diagnostic of any respiratory condition.
+        They are measurements of duration — how long you can hold your breath, or how fast
+        you breathe at rest — compared against published population bands. They do not
+        measure lung volume in litres, and they cannot substitute for clinical testing
+        such as spirometry.
+      </p>
+
+      <h2>Always ask a professional</h2>
+      <p>
+        Consult a qualified healthcare professional for any medical question. If you have
+        a heart or lung condition, high blood pressure, are pregnant, have epilepsy, or
+        have ever lost consciousness from breath-holding, do not rely on this tool — see
+        a professional first.
+      </p>
+
+      <h2>Risks of breath-holding</h2>
+      <p>
+        Breath-holding can cause fainting (syncope) and, in rare cases, blackout
+        (hypoxic syncope). Blackout can occur with no warning. Never hold your breath
+        in or near water. Never practise while standing, driving, or unsupervised if you
+        are pushing maximum holds. Stop immediately if you feel dizzy, lightheaded, or see spots.
+      </p>
+
+      <h2>No guarantee</h2>
+      <p>
+        We make no claim that any result, rating, or recommendation prevents, treats, or
+        cures any condition. Times improve with practice in most people, but individual
+        results depend heavily on fitness, CO₂ tolerance, technique, and health. Use the
+        tool at your own risk.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Still want to test?</h2>
+        <p class="muted">Read the safety guide first — then sit down and relax.</p>
+      </div>
+      <a href="/safety" class="btn btn-secondary">Safety guide</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .prose { max-width: none; margin-top: 32px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

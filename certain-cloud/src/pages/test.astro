@@ -1,22 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MeshGradient from '../components/MeshGradient.astro';
-import BreathTest from '../components/BreathTest.astro';
+import TestRunner from '../components/TestRunner.astro';
 
-const title = 'Breath-hold test — time your full-lung & empty-lung holds';
+const title = 'Breath capacity tests — BOLT, max hold, breathing rate';
 const description =
-  'Run the breath-hold test. Time a full-lung and an empty-lung hold, get an age-adjusted rating, and track your progress. Private, offline, no signup.';
-
+  'Run three duration-based breath tests: BOLT (CO₂ tolerance), maximum breath hold, and resting breathing rate. Rated against reference bands. Private, offline, no signup.';
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
-  name: 'How to test your breath-hold time',
+  name: 'How to run a breath capacity test',
   description,
   step: [
     { '@type': 'HowToStep', name: 'Sit down safely', text: 'Sit or lie down on dry land, never in or near water.' },
-    { '@type': 'HowToStep', name: 'Breathe down', text: 'Take a few calm breaths, or use the guided pacer. Do not hyperventilate.' },
-    { '@type': 'HowToStep', name: 'Full-lung hold', text: 'Inhale fully, press Start, and Stop the moment you breathe out.' },
-    { '@type': 'HowToStep', name: 'Rest, then empty-lung hold', text: 'Rest two minutes, exhale fully, then hold with empty lungs.' },
+    { '@type': 'HowToStep', name: 'Answer the safety check', text: 'Complete the four screening questions honestly.' },
+    { '@type': 'HowToStep', name: 'Follow the protocol', text: 'Read the instructions for your chosen test and follow each step.' },
+    { '@type': 'HowToStep', name: 'Hold and stop', text: 'Start at the countdown, then stop at the correct moment for your test.' },
+    { '@type': 'HowToStep', name: 'Review your result', text: 'See your score against published reference bands and your retest interval.' },
   ],
 };
 ---
@@ -26,16 +26,16 @@ const jsonld = {
     <MeshGradient soft />
     <div class="container head__inner">
       <p class="eyebrow">The instrument</p>
-      <h1 class="display-xl">Measure your breath-hold.</h1>
+      <h1 class="display-xl">Measure your breath capacity.</h1>
       <p class="lead">
-        Two timed holds, an age-adjusted rating, and a running history of your progress —
-        all saved privately on this device.
+        Three duration-based tests — CO₂ tolerance, a maximum hold, and your resting
+        breathing rate. Each rated against reference bands and saved privately on this device.
       </p>
     </div>
   </section>
 
   <section class="container tool-wrap">
-    <BreathTest />
+    <TestRunner />
   </section>
 </Layout>
 

@@ -1,0 +1,535 @@
+---
+// Breath Capacity — guided test runner.
+// Implements the three duration-based protocols from the planning doc:
+//   BOLT (CO₂ tolerance), Maximum breath hold, Resting breathing rate.
+// Flow: choose → screening (age + red flags) → instructions → 3-2-1
+// countdown → live timer → inline results → optional rest timer.
+// No microphone, no accounts, no back-end — everything in localStorage.
+import Safety from './Safety.astro';
+import { PROTOCOLS, PROTOCOL_LIST, SCREENING, type Protocol } from '../data/standards';
+
+const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
+---
+
+<div class="tool" id="tool">
+  <!-- Step 1 — chooser -->
+  <section class="chooser" id="screenChooser">
+    <p class="eyebrow">Choose a test</p>
+    <div class="chooser__grid">
+      {protocols.map((p) => (
+        <button class="card-soft chooser__card" type="button" data-choose={p.id} aria-label={`Start the ${p.name}`}>
+          <span class="chip"><span class="dot" style="background:{p.color}"></span>{p.short}</span>
+          <h2 class="display-sm chooser__title">{p.name}</h2>
+          <p class="chooser__body">{p.measures}</p>
+          <span class="chooser__go mono">Select &rarr;</span>
+        </button>
+      ))}
+    </div>
+    <p class="chooser__foot">
+      Every test measures duration only — no microphone, no hardware, nothing uploaded.
+      <a href="/disclaimer">Medical disclaimer</a>
+    </p>
+  </section>
+
+  <!-- Step 2 — screening -->
+  <section class="screen" id="screenScreening" hidden>
+    <p class="eyebrow">Safety check</p>
+    <h2 class="display-lg">A few quick questions.</h2>
+    <div class="scr">
+      {SCREENING.map((q, i) => (
+        <div class="card-soft scr__q">
+          <p class="scr__text">{q}</p>
+          <div class="scr__opts" role="radiogroup" aria-label={q}>
+            <label class="scr__opt"><input type="radio" name={`scr${i}`} value="no" />No</label>
+            <label class="scr__opt"><input type="radio" name={`scr${i}`} value="yes" />Yes</label>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="scr__hint">Answer honestly — your safety comes before the test.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="scrNext" type="button">Continue</button>
+    </div>
+  </section>
+
+  <!-- Step 2b — blocked by a red flag -->
+  <section class="screen" id="screenBlocked" hidden>
+    <div class="card-soft blocked">
+      <h2 class="display-md">Please pause here.</h2>
+      <p class="blocked__body">
+        One or more of your answers suggests breath-hold testing may be risky for you.
+        Please consult a qualified healthcare professional first.
+      </p>
+      <label class="scr__consent">
+        <input type="checkbox" id="consent" />
+        I understand the risk and want to continue anyway.
+      </label>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="blockedBack" type="button">Back to questions</button>
+        <button class="btn btn-secondary" id="blockedGo" type="button" disabled>Continue anyway</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 — instructions -->
+  <section class="screen" id="screenInstructions" hidden>
+    <p class="eyebrow" id="instEyebrow"></p>
+    <h2 class="display-lg" id="instTitle"></h2>
+    <div class="card-soft inst">
+      <ol class="inst__steps" id="instSteps"></ol>
+      <div class="inst__warn" role="note">
+        <strong>Warning:</strong> <span id="instWarn"></span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="instBack" type="button">Change test</button>
+      <button class="btn btn-primary" id="instStart" type="button">I'm ready — countdown</button>
+    </div>
+  </section>
+
+  <!-- Step 4 — countdown -->
+  <section class="screen" id="screenCountdown" hidden>
+    <p class="eyebrow" id="cdEyebrow"></p>
+    <div class="cd">
+      <div class="cd__num" id="cdNum" role="timer" aria-live="polite">3</div>
+      <p class="cd__hint" id="cdHint"></p>
+    </div>
+  </section>
+
+  <!-- Step 5 — live hold / count -->
+  <section class="screen" id="screenRun" hidden>
+    <p class="eyebrow" id="runEyebrow"></p>
+    <div class="run">
+      <div class="hold">
+        <div class="hold__orb" id="orb">
+          <div class="hold__ring" id="ring"></div>
+          <div class="hold__glow" id="glow"></div>
+          <div class="hold__timer">
+            <span class="hold__secs tnum" id="runTime">0:00.0</span>
+            <span class="hold__unit" id="runUnit">s</span>
+          </div>
+        </div>
+      </div>
+      <p class="run__phase" id="runPhase"></p>
+
+      <!-- RBR uses a tap counter instead of a hold -->
+      <div class="rate" id="ratePanel" hidden>
+        <p class="rate__label">Tap for every inhale you notice.</p>
+        <button class="btn btn-secondary rate__tap" id="rateTap" type="button">Count a breath</button>
+        <p class="rate__count mono"><span class="tnum" id="rateCount">0</span> <span class="rate__count-unit">breaths in 60s</span></p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="stopBtn" type="button">Stop</button>
+      </div>
+      <p class="run__hint mono">Press <kbd>Space</kbd> to stop</p>
+    </div>
+  </section>
+
+  <!-- Step 6 — results -->
+  <section class="screen" id="screenResults" hidden>
+    <p class="eyebrow">Result</p>
+    <div class="card result" id="resultCard">
+      <div class="result__head">
+        <span class="chip"><span class="dot" id="resDot"></span><span id="resName"></span></span>
+        <span class="result__date mono" id="resDate"></span>
+      </div>
+      <div class="result__score">
+        <span class="result__val tnum" id="resValue">–</span>
+        <span class="result__label" id="resUnit"></span>
+      </div>
+      <div class="result__band">
+        <span class="result__band-pill" id="resBand"></span>
+        <p class="result__note" id="resNote"></p>
+      </div>
+      <div class="result__table">
+        <p class="eyebrow">Reference bands</p>
+        <table id="resTable"></table>
+      </div>
+      <div class="result__retest">
+        <strong>Retest:</strong> <span id="resRetest"></span>
+      </div>
+      <div class="result__safety" role="note" id="resSafety"></div>
+    </div>
+    <div class="rest" id="restPanel" hidden>
+      <p class="rest__label">Rest before you retry this hold</p>
+      <p class="rest__time mono tnum" id="restTime">2:00</p>
+      <p class="rest__hint">Twice your hold duration. Skip it — or wait it out.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="resBack" type="button">Back to tests</button>
+      <button class="btn btn-secondary" id="resRetry" type="button">Retry</button>
+      <a class="btn btn-primary" href="/history">View history</a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .tool { display: flex; flex-direction: column; gap: 20px; }
+
+  /* chooser */
+  .chooser__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .chooser__card { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 22px; cursor: pointer; transition: box-shadow .15s ease, transform .12s ease; border: 1px solid transparent; }
+  .chooser__card:hover { box-shadow: 0 2px 2px rgba(0,0,0,0.04), 0 8px 16px -4px rgba(0,0,0,0.06), inset 0 0 0 1px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  .chooser__card:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  .chooser__title { margin: 0; }
+  .chooser__body { color: var(--color-body); font-size: 13.5px; line-height: 1.55; margin: 0; flex: 1; }
+  .chooser__go { color: var(--color-link); font-size: 12.5px; }
+  .chooser__foot { margin-top: 18px; color: var(--color-mute); font-size: 13px; }
+  .chooser__foot a { color: var(--color-link); text-decoration: underline; }
+
+  /* generic screens */
+  .screen { display: flex; flex-direction: column; gap: 18px; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn-row .btn-primary { margin-left: auto; }
+
+  /* screening */
+  .scr { display: grid; gap: 12px; }
+  .scr__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; flex-wrap: wrap; }
+  .scr__text { font-size: 15px; font-weight: 500; color: var(--color-ink); margin: 0; }
+  .scr__opts { display: flex; gap: 8px; }
+  .scr__opt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-body); cursor: pointer; }
+  .scr__hint { color: var(--color-mute); font-size: 13px; }
+
+  /* blocked */
+  .blocked { padding: 28px; }
+  .blocked__body { color: var(--color-body); font-size: 15px; line-height: 1.6; }
+  .scr__consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--color-body); margin: 16px 0 4px; line-height: 1.5; }
+  .scr__consent input { margin-top: 3px; }
+
+  /* instructions */
+  .inst { padding: 24px 28px; }
+  .inst__steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+  .inst__steps li { color: var(--color-body); font-size: 14.5px; line-height: 1.55; }
+  .inst__warn { display: flex; gap: 10px; margin-top: 18px; padding: 14px 16px; border-radius: var(--radius-md); background: #fff6f6; box-shadow: inset 0 0 0 1px #f7d4d6; border-left: 3px solid var(--color-error); }
+  .inst__warn strong { color: var(--color-ink); font-size: 14px; white-space: nowrap; }
+  .inst__warn span { color: var(--color-body); font-size: 13.5px; line-height: 1.5; }
+
+  /* countdown */
+  .cd { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 0; gap: 12px; }
+  .cd__num { font-size: 96px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .cd__hint { color: var(--color-mute); font-size: 14px; }
+
+  /* run */
+  .run { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 8px 0 0; }
+  .hold__orb {
+    position: relative; width: 180px; height: 180px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,0.55) 0%, transparent 45%),
+      radial-gradient(circle at 70% 72%, rgba(0,0,0,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, #e8e8e5, #c8c8c5);
+    box-shadow:
+      inset 0 2px 8px rgba(255,255,255,0.6),
+      inset 0 -2px 6px rgba(0,0,0,0.08),
+      0 4px 20px rgba(0,0,0,0.06);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hold__orb.is-live { animation: orbPulse 3s ease-in-out infinite; }
+  }
+  @keyframes orbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .hold__timer { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 3px; }
+  .hold__secs { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; }
+  .hold__unit { font-size: 20px; color: var(--color-mute); }
+  .hold__ring { position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.12); transition: border-color .4s; }
+  .hold__glow { position: absolute; inset: -14px; border-radius: 50%; opacity: 0; transition: opacity .6s; }
+  .hold__glow.is-visible { opacity: 0.3; }
+  .run__phase { color: var(--color-body); font-size: 15px; font-weight: 500; min-height: 22px; text-align: center; }
+  .run__hint { color: var(--color-mute); font-size: 12.5px; }
+
+  /* rate counter */
+  .rate { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .rate__label { color: var(--color-body); font-size: 14px; }
+  .rate__tap { min-width: 200px; }
+  .rate__count { font-size: 40px; font-weight: 600; margin: 0; }
+  .rate__count-unit { font-size: 13px; color: var(--color-mute); font-weight: 400; }
+
+  /* results */
+  .result { padding: 28px; }
+  .result__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .result__date { color: var(--color-mute); font-size: 12.5px; }
+  .result__score { display: flex; align-items: baseline; gap: 8px; margin: 20px 0 14px; }
+  .result__val { font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .result__label { color: var(--color-mute); font-size: 18px; }
+  .result__band-pill { display: inline-block; font-weight: 600; font-size: 15px; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--color-canvas-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07); }
+  .result__note { color: var(--color-body); font-size: 14.5px; line-height: 1.6; margin: 12px 0 0; }
+  .result__table { margin-top: 24px; }
+  .result__table table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .result__table th { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 8px; }
+  .result__table td { padding: 8px; border-bottom: 1px solid var(--color-hairline); color: var(--color-body); }
+  .result__table tr.is-current td { background: var(--color-canvas-soft); font-weight: 600; color: var(--color-ink); }
+  .result__retest { margin-top: 18px; font-size: 13.5px; color: var(--color-body); }
+  .result__retest strong { color: var(--color-ink); }
+  .result__safety { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: #fff6f6; box-shadow: inset 0 0 0 1px #f7d4d6; color: var(--color-body); font-size: 13.5px; line-height: 1.5; }
+
+  /* rest timer */
+  .rest { text-align: center; padding: 18px; border-radius: var(--radius-lg); background: var(--color-canvas-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+  .rest__label { color: var(--color-body); font-size: 14px; }
+  .rest__time { font-size: 36px; font-weight: 600; margin: 6px 0 2px; }
+  .rest__hint { color: var(--color-mute); font-size: 12.5px; margin: 0; }
+
+  @media (max-width: 900px) { .chooser__grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import type { Protocol } from '../data/standards';
+  import { PROTOCOLS, SCREENING } from '../data/standards';
+
+  const KEY = 'bt.capacity.history.v1';
+
+  /* ---------- storage ---------- */
+  type Entry = { protocol: Protocol; value: number; date: string; ts: number };
+  function load(): Entry[] {
+    try { const raw = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+  }
+  function save(list: Entry[]) {
+    try { localStorage.setItem(KEY, JSON.stringify(list.slice(-200))); } catch {}
+  }
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const screens: Record<string, HTMLElement> = {};
+  for (const id of ['Chooser', 'Screening', 'Blocked', 'Instructions', 'Countdown', 'Run', 'Results']) screens[id] = $('screen' + id);
+
+  function show(id: string) { for (const k in screens) screens[k].hidden = k !== id; }
+
+  let current: Protocol = 'bolt';
+
+  /* ---------- screening ---------- */
+  const consent = $('consent') as HTMLInputElement;
+  const blockedGo = $('blockedGo') as HTMLButtonElement;
+  consent?.addEventListener('change', () => { if (blockedGo) blockedGo.disabled = !consent.checked; });
+
+  $('scrNext').addEventListener('click', () => {
+    let anyYes = false, allAnswered = true;
+    for (let i = 0; i < SCREENING.length; i++) {
+      const sel = document.querySelector<HTMLInputElement>(`input[name="scr${i}"]:checked`);
+      if (!sel) { allAnswered = false; break; }
+      if (sel.value === 'yes') anyYes = true;
+    }
+    if (!allAnswered) { alert('Please answer all four questions first.'); return; }
+    if (anyYes) { show('Blocked'); return; }
+    beginInstructions();
+  });
+  $('blockedBack').addEventListener('click', () => show('Screening'));
+  $('blockedGo').addEventListener('click', () => beginInstructions());
+
+  /* ---------- instructions ---------- */
+  function beginInstructions() {
+    const p = PROTOCOLS[current];
+    $('instEyebrow').textContent = p.short;
+    $('instTitle').textContent = p.name;
+    const ol = $('instSteps'); ol.innerHTML = '';
+    p.steps.forEach((s) => { const li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+    $('instWarn').textContent = p.warning;
+    show('Instructions');
+  }
+  $('instBack').addEventListener('click', () => show('Chooser'));
+  $('instStart').addEventListener('click', startCountdown);
+
+  /* ---------- countdown (3-2-1) ---------- */
+  let countdownRaf = 0;
+  let lastCdNum = -1;
+  function startCountdown() {
+    show('Countdown');
+    $('cdEyebrow').textContent = PROTOCOLS[current].name;
+    $('cdHint').textContent = current === 'rate' ? 'Get ready to count your breaths' : 'Get ready to hold';
+    lastCdNum = -1;
+    const start = performance.now();
+    const step = () => {
+      const elapsed = (performance.now() - start) / 1000;
+      const remaining = 3 - elapsed;
+      if (remaining > 0) {
+        const n = Math.ceil(remaining);
+        if (n !== lastCdNum) { lastCdNum = n; $('cdNum').textContent = String(n); vibrate(30); }
+        countdownRaf = requestAnimationFrame(step);
+      } else {
+        $('cdNum').textContent = 'Go';
+        vibrate(80);
+        setTimeout(() => beginRun(), 400);
+      }
+    };
+    countdownRaf = requestAnimationFrame(step);
+  }
+
+  function vibrate(ms: number) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
+
+  /* ---------- run ---------- */
+  let raf = 0, t0: number | null = null;
+  let rateTicks = 0, rateTimer: ReturnType<typeof setInterval> | null = null;
+  let rateEnd: number | null = null;
+  const RATE_SECONDS = 60;
+
+  const fmtTime = (s: number) => {
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60), d = Math.floor((s % 1) * 10);
+    return `${m}:${String(sec).padStart(2, '0')}.${d}`;
+  };
+  const orbColor = (secs: number) => {
+    const colors: Record<string, string> = {
+      bolt: 'var(--color-full)', hold: 'var(--color-grad-preview-start)', rate: 'var(--color-empty)',
+    };
+    return colors[current];
+  };
+
+  function beginRun() {
+    show('Run');
+    $('runEyebrow').textContent = PROTOCOLS[current].name;
+    const isRate = current === 'rate';
+    $('ratePanel').hidden = !isRate;
+    $('stopBtn').textContent = isRate ? 'Finish early' : 'Stop';
+    const orb = $('orb'), ring = $('ring'), glow = $('glow');
+    orb.style.background = `radial-gradient(circle at 35% 35%, ${orbColor(0)}, rgba(0,0,0,0.25))`;
+    ring.style.borderColor = orbColor(0);
+    glow.style.background = orbColor(0);
+
+    if (isRate) {
+      rateTicks = 0;
+      $('rateCount').textContent = '0';
+      rateEnd = performance.now() + RATE_SECONDS * 1000;
+      $('runPhase').textContent = 'Count every inhale you notice';
+      rateTimer = setInterval(() => {
+        if (!rateEnd) return;
+        const left = Math.max(0, Math.ceil((rateEnd - performance.now()) / 1000));
+        $('runTime').textContent = '0:' + String(left).padStart(2, '0');
+        if (left <= 0) { clearInterval(rateTimer!); rateTimer = null; finishRate(); }
+      }, 250);
+    } else {
+      t0 = performance.now();
+      orb.classList.add('is-live');
+      glow.classList.add('is-visible');
+      $('runPhase').textContent = current === 'bolt'
+        ? 'Pinch your nose — stop at the FIRST urge to breathe'
+        : 'Hold — stop when you must breathe';
+      $('runUnit').textContent = 's';
+      raf = requestAnimationFrame(tick);
+    }
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch {}
+    window.addEventListener('beforeunload', warnUnload);
+  }
+
+  function warnUnload(e: BeforeUnloadEvent) {
+    if (t0 !== null || rateTimer) { e.preventDefault(); e.returnValue = ''; }
+  }
+
+  function tick() {
+    if (t0 === null) return;
+    const s = (performance.now() - t0) / 1000;
+    $('runTime').textContent = fmtTime(s);
+    const orb = $('orb'), ring = $('ring');
+    const c = orbColor(s);
+    orb.style.background = `radial-gradient(circle at 35% 35%, ${c}, rgba(0,0,0,0.25))`;
+    ring.style.borderColor = c;
+    raf = requestAnimationFrame(tick);
+  }
+
+  const stopBtn = $('stopBtn');
+  stopBtn.addEventListener('click', () => {
+    if (current === 'rate') { if (rateTimer) finishRate(); }
+    else if (t0 !== null) finishHold();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !$('screenRun').hidden) { e.preventDefault(); stopBtn.click(); }
+  });
+  $('rateTap').addEventListener('click', () => {
+    if (!rateEnd) return;
+    rateTicks++;
+    $('rateCount').textContent = String(rateTicks);
+    vibrate(20);
+  });
+
+  function finishHold() {
+    if (t0 === null) return;
+    cancelAnimationFrame(raf);
+    const secs = (performance.now() - t0) / 1000;
+    t0 = null;
+    window.removeEventListener('beforeunload', warnUnload);
+    try { if (navigator.vibrate) navigator.vibrate(80); } catch {}
+    record(current, Math.round(secs * 10) / 10);
+  }
+
+  function finishRate() {
+    if (rateTimer) { clearInterval(rateTimer); rateTimer = null; }
+    rateEnd = null;
+    window.removeEventListener('beforeunload', warnUnload);
+    try { if (navigator.vibrate) navigator.vibrate(80); } catch {}
+    record(current, rateTicks);
+  }
+
+  /* ---------- results ---------- */
+  function bandOf(p: Protocol, value: number) {
+    return PROTOCOLS[p].bands.find((b) => value >= b.min && (b.max === null || value < b.max)) || PROTOCOLS[p].bands[PROTOCOLS[p].bands.length - 1];
+  }
+
+  function record(p: Protocol, value: number) {
+    const list = load();
+    const entry: Entry = { protocol: p, value, date: new Date().toISOString().slice(0, 10), ts: Date.now() };
+    list.push(entry);
+    save(list);
+    renderResult(p, value);
+    if (p === 'hold') startRest(value);
+  }
+
+  function renderResult(p: Protocol, value: number) {
+    const def = PROTOCOLS[p];
+    const band = bandOf(p, value);
+    $('resDot').style.background = def.color;
+    $('resName').textContent = def.name;
+    $('resDate').textContent = new Date().toLocaleDateString();
+    $('resUnit').textContent = p === 'rate' ? 'breaths / minute' : 'seconds';
+    $('resValue').textContent = p === 'rate' ? String(value) : fmtTime(value);
+    $('resBand').textContent = band.label;
+    $('resBand').style.background = def.soft;
+    $('resNote').textContent = band.note;
+    $('resRetest').textContent = def.retest;
+    $('resSafety').textContent = def.warning;
+
+    const tbl = $('resTable'); tbl.innerHTML = '';
+    const head = document.createElement('tr');
+    for (const h of ['Score', 'Rating']) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+    tbl.appendChild(head);
+    for (const b of def.bands) {
+      const tr = document.createElement('tr');
+      if (b === band) tr.className = 'is-current';
+      const td1 = document.createElement('td');
+      td1.textContent = b.max === null ? `${b.min}+${p === 'rate' ? '' : 's'}` : `${b.min}–${b.max}${p === 'rate' ? '' : 's'}`;
+      const td2 = document.createElement('td'); td2.textContent = b.label;
+      tr.append(td1, td2); tbl.appendChild(tr);
+    }
+    show('Results');
+  }
+
+  /* ---------- mandatory rest (2× hold) ---------- */
+  let restTimer: ReturnType<typeof setInterval> | null = null;
+  function startRest(holdSecs: number) {
+    const panel = $('restPanel');
+    panel.hidden = false;
+    const total = Math.max(30, holdSecs * 2);
+    let left = Math.round(total);
+    const paint = () => {
+      const m = Math.floor(left / 60), s = left % 60;
+      $('restTime').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    };
+    paint();
+    restTimer = setInterval(() => {
+      if (--left <= 0) { if (restTimer) clearInterval(restTimer); restTimer = null; panel.hidden = true; }
+      else paint();
+    }, 1000);
+  }
+  function stopRest() { if (restTimer) { clearInterval(restTimer); restTimer = null; } $('restPanel').hidden = true; }
+
+  $('resBack').addEventListener('click', () => { stopRest(); show('Chooser'); });
+  $('resRetry').addEventListener('click', () => { stopRest(); beginInstructions(); });
+
+  /* ---------- chooser ---------- */
+  document.querySelectorAll<HTMLButtonElement>('[data-choose]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      current = btn.dataset.choose as Protocol;
+      if (!PROTOCOLS[current]) return;
+      show('Screening');
+    });
+  });
+
+  show('Chooser');
+</script>

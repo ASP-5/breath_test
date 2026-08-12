@@ -25,8 +25,8 @@ const jsonld = {
       <p class="eyebrow">About &amp; safety</p>
       <h1 class="display-xl">A calm, honest way to measure your breath.</h1>
       <p class="lead">
-        Breath Test turns a simple stopwatch into a proper instrument — two holds, an age-adjusted
-        rating, and a private history you can build over time. It's a fitness curiosity, not a medical device.
+        Breath Test turns a simple timer into a proper instrument — three tests, reference-rated
+        scores, and a private history you can build over time. It's a fitness curiosity, not a medical device.
       </p>
     </header>
 
@@ -35,11 +35,11 @@ const jsonld = {
     <div class="prose">
       <h2>How the ratings work</h2>
       <p>
-        Your times are compared to general-population benchmarks for an untrained adult aged 18–39, then
-        scaled for your age group so the rating stays fair. Full-lung and empty-lung holds use separate
-        scales because they measure different things — capacity versus CO₂ tolerance. See the
-        <a href="/benchmarks">benchmarks</a> for the exact bands, and the <a href="/science">science</a> for
-        why the two numbers differ.
+        Each test is scored against published population reference bands — the BOLT (CO₂ tolerance)
+        scale, the maximum-hold scale, and the resting breathing-rate range. Every protocol and
+        threshold lives in one data file, so the test, the history, and the
+        <a href="/benchmarks">benchmarks</a> always agree. See the
+        <a href="/science">science</a> for what each measurement really reflects.
       </p>
 
       <h2>Our safety rules</h2>
@@ -48,6 +48,7 @@ const jsonld = {
         <li><strong>Never in or near water</strong>, and never while standing, driving, or in a bath.</li>
         <li>Stop immediately at any dizziness, tingling, or visual spots.</li>
         <li>Do not hyperventilate to inflate your score — it removes the warning that keeps you safe.</li>
+        <li>Answer the screening questions honestly; a partner should be present for max holds.</li>
         <li>Skip this test if you're pregnant, or have heart, lung, blood-pressure, or seizure conditions.</li>
       </ul>
 
@@ -56,14 +57,15 @@ const jsonld = {
         Breath Test is provided for general information and personal fitness interest only. It is not
         medical advice, diagnosis, or treatment, and its ratings are not clinical measurements. If you have
         any health condition or concern, consult a qualified professional before attempting breath-holds.
+        Read the full <a href="/disclaimer">disclaimer</a> and the <a href="/safety">safety guide</a>.
       </p>
 
       <h2>Privacy</h2>
       <p>
         The test runs entirely in your browser. There's no account, and nothing you do is uploaded to a
-        server. Your attempts and age are stored only in your device's local storage so your history
-        survives between visits — clearing your browser data, or pressing <strong>Reset history</strong> on the
-        test, removes them completely.
+        server. Your results are stored only in your device's local storage so your history
+        survives between visits — clearing your browser data, or pressing <strong>Reset</strong> in the
+        test, removes them completely. See the <a href="/history">history</a> page to review what's stored.
       </p>
     </div>
 

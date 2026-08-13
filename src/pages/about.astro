@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Safety from '../components/Safety.astro';
+
+const title = 'About Breath Test — safety, method & privacy';
+const description =
+  'About the Breath Test: how the ratings are calculated, our safety rules, medical disclaimer, and how we keep your data private.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About Breath Test',
+  description,
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'Breath Test',
+    description: 'A free, private breath-hold timer with age-adjusted ratings.',
+    url: 'https://breathtest.com',
+  },
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">About &amp; safety</p>
+      <h1 class="display-xl">A calm, honest way to measure your breath.</h1>
+      <p class="lead">
+        Breath Test turns a simple stopwatch into a proper instrument — two holds, an age-adjusted
+        rating, and a private history you can build over time. It's a fitness curiosity, not a medical device.
+      </p>
+    </header>
+
+    <Safety />
+
+    <div class="prose">
+      <h2>How the ratings work</h2>
+      <p>
+        Your times are compared to general-population benchmarks for an untrained adult aged 18–39, then
+        scaled for your age group so the rating stays fair. Full-lung and empty-lung holds use separate
+        scales because they measure different things — capacity versus CO₂ tolerance. See the
+        <a href="/benchmarks">benchmarks</a> for the exact bands, and the <a href="/science">science</a> for
+        why the two numbers differ.
+      </p>
+
+      <h2>Our safety rules</h2>
+      <ul>
+        <li>Only ever hold your breath seated or lying down on dry land.</li>
+        <li><strong>Never in or near water</strong>, and never while standing, driving, or in a bath.</li>
+        <li>Stop immediately at any dizziness, tingling, or visual spots.</li>
+        <li>Do not hyperventilate to inflate your score — it removes the warning that keeps you safe.</li>
+        <li>Skip this test if you're pregnant, or have heart, lung, blood-pressure, or seizure conditions.</li>
+      </ul>
+
+      <h2>Medical disclaimer</h2>
+      <p>
+        Breath Test is provided for general information and personal fitness interest only. It is not
+        medical advice, diagnosis, or treatment, and its ratings are not clinical measurements. If you have
+        any health condition or concern, consult a qualified professional before attempting breath-holds.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        The test runs entirely in your browser. There's no account, and nothing you do is uploaded to a
+        server. Your attempts and age are stored only in your device's local storage so your history
+        survives between visits — clearing your browser data, or pressing <strong>Reset history</strong> on the
+        test, removes them completely.
+      </p>
+    </div>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">Ready when you are.</h2>
+        <p class="muted">Find a chair and take a breath.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 760px; }
+  .page__head { margin-bottom: 32px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .prose { max-width: none; margin-top: 32px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; margin-top: 48px; flex-wrap: wrap; }
+  .cta .muted { color: var(--color-mute); font-size: 14px; margin: 4px 0 0; }
+  .cta h2 { margin: 0; }
+</style>

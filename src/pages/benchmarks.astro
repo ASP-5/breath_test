@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Breath-hold benchmarks — average times by age & skill';
+const description =
+  'How long should you be able to hold your breath? Average breath-hold times by age group, full-lung and empty-lung rating bands, and where elite freedivers sit.';
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Breath-hold benchmarks: average times by age and skill',
+  description,
+  author: { '@type': 'Organization', name: 'Breath Test' },
+};
+
+const fullBands = [
+  ['Below average', 'under 30s', '#a1a1a1'],
+  ['Average', '30–60s', '#0070f3'],
+  ['Good', '60–90s', '#0070f3'],
+  ['Very good', '90–120s', '#0070f3'],
+  ['Excellent', '120–180s', '#0070f3'],
+  ['Elite', '180s and up', '#171717'],
+];
+const emptyBands = [
+  ['Below average', 'under 10s', '#a1a1a1'],
+  ['Average', '10–20s', '#29bc9b'],
+  ['Good', '20–40s', '#29bc9b'],
+  ['Very good', '40–60s', '#29bc9b'],
+  ['Excellent', '60–90s', '#29bc9b'],
+  ['Elite', '90s and up', '#171717'],
+];
+const ages = [
+  ['Under 13', '×0.60', '~20–35s'],
+  ['13–17', '×0.85', '~30–55s'],
+  ['18–39', '×1.00 (baseline)', '~30–60s'],
+  ['40–59', '×0.90', '~28–55s'],
+  ['60+', '×0.75', '~22–45s'],
+];
+const skill = [
+  ['Most untrained adults', '30–60s', 'A single relaxed hold with no practice.'],
+  ['Regular practice (weeks)', '60–120s', 'CO₂-tolerance work and relaxation add 30–50% fast.'],
+  ['Trained freedivers', '3–6 min', 'Dedicated static apnea training, dry and in water.'],
+  ['World-class (static apnea)', '8–11+ min', 'Competitive records exceed 11 minutes on air.'],
+];
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page">
+    <header class="page__head">
+      <p class="eyebrow">Benchmarks</p>
+      <h1 class="display-xl">How long <em>should</em> you be able to hold your breath?</h1>
+      <p class="lead">
+        Short answer: most untrained adults land between <strong>30 and 60 seconds</strong> on a full-lung hold.
+        Here's the full picture — by rating, by age, and by training — so your result on the
+        <a class="link" href="/test">test</a> means something.
+      </p>
+    </header>
+
+    <section class="block">
+      <h2 class="display-md">Full-lung hold — rating bands</h2>
+      <p class="muted">After a full inhale. Baseline for an untrained adult aged 18–39.</p>
+      <div class="table card">
+        <table>
+          <thead><tr><th>Rating</th><th>Hold time</th></tr></thead>
+          <tbody>
+            {fullBands.map(([r, t, c]) => (
+              <tr><td><span class="dot" style={`background:${c}`}></span>{r}</td><td class="mono">{t}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="display-md">Empty-lung hold — rating bands</h2>
+      <p class="muted">After a full exhale. Much harder — a truer read on CO₂ tolerance.</p>
+      <div class="table card">
+        <table>
+          <thead><tr><th>Rating</th><th>Hold time</th></tr></thead>
+          <tbody>
+            {emptyBands.map(([r, t, c]) => (
+              <tr><td><span class="dot" style={`background:${c}`}></span>{r}</td><td class="mono">{t}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="display-md">By age group</h2>
+      <p class="muted">Lung volume and recovery shift with age, so the test scales its thresholds. Typical full-lung range shown.</p>
+      <div class="table card">
+        <table>
+          <thead><tr><th>Age group</th><th>Threshold factor</th><th>Typical full-lung</th></tr></thead>
+          <tbody>
+            {ages.map(([a, f, t]) => (
+              <tr><td>{a}</td><td class="mono">{f}</td><td class="mono">{t}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="display-md">By training level</h2>
+      <div class="table card">
+        <table>
+          <thead><tr><th>Who</th><th>Full-lung hold</th><th>Notes</th></tr></thead>
+          <tbody>
+            {skill.map(([w, t, n]) => (
+              <tr><td>{w}</td><td class="mono">{t}</td><td class="muted-cell">{n}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">
+        Ranges are general-population guidance, not medical thresholds. Competitive static-apnea records are set
+        under supervision with careful preparation — don't chase them alone.
+      </p>
+    </section>
+
+    <div class="cta card-soft">
+      <div>
+        <h2 class="display-sm">See where you land.</h2>
+        <p class="muted">Run the test and get an age-adjusted rating in about two minutes.</p>
+      </div>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 820px; }
+  .page__head { margin-bottom: 48px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head h1 em { font-style: italic; }
+  .page__head .lead { margin-top: 18px; }
+  .block { margin-bottom: 44px; }
+  .block h2 { margin-bottom: 6px; }
+  .muted { color: var(--color-mute); font-size: 14px; margin: 0 0 16px; }
+  .table { overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  thead th {
+    text-align: left; font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.03em; color: var(--color-mute); font-weight: 400;
+    background: var(--color-canvas-soft); padding: 12px 18px; border-bottom: 1px solid var(--color-hairline);
+  }
+  tbody td { padding: 13px 18px; border-bottom: 1px solid var(--color-hairline); color: var(--color-ink); }
+  tbody tr:last-child td { border-bottom: none; }
+  td .dot { display: inline-block; margin-right: 9px; vertical-align: middle; }
+  .muted-cell { color: var(--color-body); font-size: 13.5px; }
+  .fine { color: var(--color-mute); font-size: 13px; margin-top: 14px; line-height: 1.6; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 28px; flex-wrap: wrap; }
+  .cta .muted { margin: 4px 0 0; }
+</style>

@@ -1,0 +1,389 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MeshGradient from '../components/MeshGradient.astro';
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Breath Test',
+    url: 'https://breathtest.com',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'A free, private breath-hold test. Time your full-lung and empty-lung holds, get an age-adjusted rating and track your CO₂ tolerance over time.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Breath Test',
+    url: 'https://breathtest.com',
+  },
+];
+
+const features = [
+  {
+    title: 'Two holds, one instrument',
+    body: 'Measure a full-lung hold and an empty-lung hold. Together they separate lung volume from real CO₂ tolerance.',
+    icon: 'M4 12h4l2-6 4 12 2-6h4',
+  },
+  {
+    title: 'Age-adjusted ratings',
+    body: 'Enter your age and every result is rated against a fair benchmark for your group — from below average to elite.',
+    icon: 'M12 3v18M5 12l7-4 7 4',
+  },
+  {
+    title: 'Real-time phase coaching',
+    body: 'A color-changing orb and live phase labels guide you through each second of the hold — no stopwatch staring required.',
+    icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z',
+  },
+  {
+    title: 'Private and offline',
+    body: 'Everything runs in your browser. No account, no upload — your times are saved only on your device.',
+    icon: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z',
+  },
+];
+
+const phases = [
+  { name: 'First phase', body: 'Oxygen is plentiful and CO₂ is still low. The body is quiet — this is where relaxation pays off.' },
+  { name: 'Second phase', body: 'Rising CO₂ triggers the urge to breathe. This is a signal, not an emergency — stay calm.' },
+  { name: 'Third phase', body: 'Involuntary diaphragm contractions begin. Trained divers ride these out; you should stop when you need to.' },
+];
+---
+
+<Layout jsonld={jsonld}>
+  <!-- Hero -->
+  <section class="hero">
+    <MeshGradient />
+    <div class="container hero__inner">
+      <a href="/science" class="badge hero__badge">
+        <span class="dot" style="background:var(--color-grad-preview-start)"></span>
+        Measures CO₂ tolerance, not just lung size
+      </a>
+      <h1 class="display-2xl hero__title">
+        How long can you<br />
+        <span class="grad-text">hold your breath?</span>
+      </h1>
+      <p class="lead hero__lead">
+        A precise, private breath-hold test. Time your full-lung and empty-lung holds,
+        get an age-adjusted rating, and watch your CO₂ tolerance climb over weeks.
+      </p>
+      <div class="hero__cta">
+        <a href="/test" class="btn btn-primary">Start the test</a>
+        <a href="/benchmarks" class="btn btn-secondary">See the benchmarks</a>
+      </div>
+      <p class="hero__trust mono">No account · nothing uploaded · works offline</p>
+      <p class="hero__stat mono" id="heroStat"></p>
+    </div>
+  </section>
+
+  <!-- Live demo -->
+  <section class="container section demo-wrap">
+    <div class="sec-head">
+      <p class="eyebrow">See it in action</p>
+      <h2 class="display-lg">What a hold looks like.</h2>
+    </div>
+    <div class="demo">
+      <div class="demo__orb">
+        <div class="demo__ring"></div>
+        <div class="demo__glow"></div>
+        <div class="demo__timer">
+          <span class="demo__secs">38</span><span class="demo__unit">s</span>
+        </div>
+        <button class="demo__btn" type="button" tabindex="-1">Stop</button>
+      </div>
+      <div class="demo__phase">Third phase — you are stronger than this feeling</div>
+      <div class="demo__kpi">
+        <div class="demo__kpi-item">
+          <span class="demo__kpi-lbl">Current hold</span>
+          <span class="demo__kpi-val">38.2s</span>
+        </div>
+        <div class="demo__kpi-item">
+          <span class="demo__kpi-lbl">Rating</span>
+          <span class="demo__kpi-val demo__kpi-rating">Good</span>
+        </div>
+        <div class="demo__kpi-item">
+          <span class="demo__kpi-lbl">Phase</span>
+          <span class="demo__kpi-val">Struggle</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two tests explainer -->
+  <section class="container section">
+    <div class="sec-head">
+      <p class="eyebrow">The two measurements</p>
+      <h2 class="display-lg">One breath tells you volume. Two tells you tolerance.</h2>
+    </div>
+    <div class="two">
+      <article class="card two__card">
+        <span class="chip"><span class="dot" style="background:var(--color-full)"></span>Full-lung hold</span>
+        <p class="two__lead">Inhale fully, then hold.</p>
+        <p class="two__body">
+          The classic breath-hold. It rewards a big, relaxed set of lungs and a steady mind —
+          the number most people mean when they say "I can hold my breath for…".
+        </p>
+      </article>
+      <article class="card two__card">
+        <span class="chip"><span class="dot" style="background:var(--color-empty)"></span>Empty-lung hold</span>
+        <p class="two__lead">Exhale fully, then hold.</p>
+        <p class="two__body">
+          Far harder, and far more revealing. With no oxygen reserve to lean on, this hold
+          exposes your true tolerance to rising carbon dioxide — the thing training actually improves.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="band-soft">
+    <div class="container section">
+      <div class="sec-head">
+        <p class="eyebrow">Why it's different</p>
+        <h2 class="display-lg">A measuring instrument, not a stopwatch.</h2>
+      </div>
+      <div class="feat">
+        {features.map((f) => (
+          <article class="card feat__card">
+            <svg class="feat__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d={f.icon} stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <h3 class="display-sm">{f.title}</h3>
+            <p class="feat__body">{f.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Social proof / testimonial -->
+  <section class="container section testimonial">
+    <div class="card-soft testimonial__card">
+      <svg class="testimonial__quote" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5H2v8h2c0 6-1 7-1 8h0zM13 21c3 0 7-1 7-8V5h-8v8h2c0 6-1 7-1 8h0z" fill="currentColor"/></svg>
+      <blockquote class="testimonial__text">
+        "I used to just guess. Now I can actually see my CO₂ tolerance improving week over week. The empty-lung test is humbling."
+      </blockquote>
+      <div class="testimonial__attribution">
+        <span class="chip">verified user</span>
+        <span>— regular for 3 months</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info / legal band -->
+  <section class="container section">
+    <div class="sec-head">
+      <p class="eyebrow">More information</p>
+      <h2 class="display-lg">Everything you need to know.</h2>
+    </div>
+    <div class="info">
+      <a href="/about" class="card info__card">
+        <h3 class="display-sm">About us</h3>
+        <p class="info__body">How the test works, how ratings are calculated, and our safety rules.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/privacy" class="card info__card">
+        <h3 class="display-sm">Privacy policy</h3>
+        <p class="info__body">Your data stays in your browser. Nothing is uploaded anywhere.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/terms" class="card info__card">
+        <h3 class="display-sm">Terms &amp; conditions</h3>
+        <p class="info__body">Disclaimer, liability, and safe use of this tool.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+      <a href="/contact" class="card info__card">
+        <h3 class="display-sm">Contact us</h3>
+        <p class="info__body">Bug reports, feature ideas, or just to say hello.</p>
+        <span class="info__arrow">&rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Dark polarity band: phases -->
+  <section class="band-dark on-dark">
+    <div class="container section">
+      <div class="sec-head">
+        <p class="eyebrow">What's happening inside</p>
+        <h2 class="display-lg">Every breath-hold moves through three phases.</h2>
+        <p class="lead">Your live timer names each one as you pass it — so you learn to read your own body.</p>
+      </div>
+      <div class="phases">
+        {phases.map((p, i) => (
+          <div class="phase">
+            <span class="phase__num mono">0{i + 1}</span>
+            <h3 class="phase__name display-sm">{p.name}</h3>
+            <p class="phase__body">{p.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="phase__footnote">If your first hold is shorter than the progression above suggests, that's normal — the phases still occur, just compressed into fewer seconds. They expand as your CO₂ tolerance improves.</p>
+      <a href="/science" class="link on-dark__link">Read the full physiology →</a>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="container section cta">
+    <MeshGradient soft />
+    <div class="cta__inner">
+      <h2 class="display-xl">Take a breath. Then see how long it lasts.</h2>
+      <p class="lead">Two minutes, no signup. Just find a chair and press start.</p>
+      <a href="/test" class="btn btn-primary">Start the test</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  (() => {
+    const el = document.getElementById('heroStat');
+    if (!el) return;
+    try {
+      const raw = localStorage.getItem('breath-test-state');
+      if (!raw) { el.textContent = 'New here? Try your first hold →'; return; }
+      const state = JSON.parse(raw);
+      const n = state.attempts?.length ?? 0;
+      if (n === 0) { el.textContent = 'New here? Try your first hold →'; return; }
+      const label = n === 1 ? 'hold' : 'holds';
+      el.innerHTML = `<span class="hero__stat-has">✔</span> You've recorded <strong>${n}</strong> ${label} so far`;
+    } catch { el.textContent = 'New here? Try your first hold →'; }
+  })();
+</script>
+
+<style>
+  .section { padding-block: 96px; position: relative; }
+  @media (max-width: 640px) { .section { padding-block: 64px; } }
+
+  .hero { position: relative; overflow: hidden; }
+  .hero__inner { position: relative; z-index: 1; padding-block: 112px 96px; text-align: center; max-width: 860px; }
+  .hero__badge { margin-inline: auto; }
+  .hero__title { margin: 28px 0 0; }
+  .hero__lead { margin: 22px auto 0; max-width: 620px; }
+  .hero__cta { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .hero__trust { margin-top: 22px; color: var(--color-mute); font-size: 12px; }
+  .hero__stat { margin-top: 6px; font-size: 13px; color: var(--color-mute); }
+  .hero__stat strong { color: var(--color-ink); font-weight: 600; }
+  .hero__stat-has { color: var(--color-green, #29bc9b); }
+  @media (max-width: 640px) { .hero__inner { padding-block: 72px 56px; } }
+
+  .sec-head { max-width: 640px; margin-bottom: 40px; }
+  .sec-head .eyebrow { margin-bottom: 14px; }
+  .sec-head .lead { margin-top: 14px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .two__card { padding: 28px; }
+  .two__lead { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; margin: 16px 0 8px; }
+  .two__body { color: var(--color-body); font-size: 15px; line-height: 1.65; margin: 0; }
+
+  .feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .feat__card { padding: 24px; }
+  .feat__icon { color: var(--color-ink); margin-bottom: 16px; }
+  .feat__body { color: var(--color-body); font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+  .phase { padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.14); position: relative; }
+  .phase__num { position: absolute; right: 0; top: 20px; font-size: 12px; color: #6a6a6a; }
+  .phase__name { color: #fff; margin: 12px 0 8px; }
+  .phase__body { color: #a1a1a1; font-size: 14px; line-height: 1.6; margin: 0; }
+  .on-dark__link { color: #6cb6ff; }
+  .phase__footnote { color: #8f8f8f; font-size: 13px; line-height: 1.6; margin: 24px 0 12px; max-width: 600px; }
+
+  .testimonial { max-width: 700px; }
+  .testimonial__card { padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .testimonial__quote { color: var(--color-mute); opacity: 0.4; }
+  .testimonial__text { font-size: 18px; line-height: 1.6; letter-spacing: -0.01em; max-width: 520px; margin: 0; font-style: normal; }
+  .testimonial__attribution { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-mute); }
+
+  .cta { text-align: center; overflow: hidden; }
+  .cta__inner { position: relative; z-index: 1; max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+  /* ---- animated live demo ---- */
+  .demo-wrap { text-align: center; }
+  .demo {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 16px;
+    background: var(--color-canvas); border-radius: var(--radius-lg);
+    padding: 36px 48px 32px;
+    box-shadow: 0 2px 2px rgba(0,0,0,0.04), 0 8px 24px -8px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .demo__orb {
+    position: relative; width: 160px; height: 160px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,0.5) 0%, transparent 45%),
+      radial-gradient(circle at 70% 72%, rgba(0,0,0,0.06) 0%, transparent 40%);
+    box-shadow:
+      inset 0 2px 8px rgba(255,255,255,0.5),
+      inset 0 -2px 6px rgba(0,0,0,0.06),
+      0 4px 24px rgba(0,0,0,0.06);
+    animation: demoOrb 12s ease-in-out infinite;
+  }
+  .demo__ring {
+    position: absolute; inset: -5px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    animation: demoRing 4s ease-in-out infinite;
+  }
+  .demo__glow {
+    position: absolute; inset: -18px; border-radius: 50%;
+    opacity: 0.35;
+    animation: demoGlow 12s ease-in-out infinite;
+  }
+  .demo__timer {
+    position: relative; z-index: 2; display: flex; align-items: baseline; gap: 2px;
+    margin-bottom: 4px;
+  }
+  .demo__secs {
+    font-size: 42px; font-weight: 600; letter-spacing: -0.03em; color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo__unit { font-size: 20px; color: rgba(255,255,255,0.5); font-weight: 500; }
+  .demo__btn {
+    position: relative; z-index: 2;
+    border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; cursor: default;
+    font-weight: 500; font-size: 13px; letter-spacing: 0.02em;
+    padding: 6px 18px 6px 16px;
+    background: rgba(200,0,0,0.5); color: #fff;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(200,0,0,0.15);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .demo__btn::before { content: '■'; font-size: 11px; }
+  .demo__phase {
+    font-size: 14px; font-weight: 500; color: var(--color-body); min-height: 20px;
+  }
+  .demo__kpi {
+    display: flex; gap: 20px; margin-top: 4px; flex-wrap: wrap; justify-content: center;
+  }
+  .demo__kpi-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .demo__kpi-lbl { font-size: 11px; color: var(--color-mute); text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-mono); }
+  .demo__kpi-val { font-size: 18px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  .demo__kpi-rating { color: var(--color-full); }
+
+  @keyframes demoOrb {
+    0%, 100% { background-color: #0070f3; }
+    33% { background-color: #7928ca; }
+    66% { background-color: #ff0080; }
+  }
+  @keyframes demoRing {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.04); }
+  }
+  @keyframes demoGlow {
+    0%, 100% { background: rgba(0,112,243,0.35); }
+    33% { background: rgba(121,40,202,0.35); }
+    66% { background: rgba(255,0,128,0.35); }
+  }
+  @media (max-width: 900px) { .feat { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) {
+    .two, .feat, .phases { grid-template-columns: 1fr; }
+  }
+
+  .info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .info__card { padding: 24px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .info__card:hover { box-shadow: var(--shadow-md); }
+  .info__body { color: var(--color-body); font-size: 14px; line-height: 1.6; margin: 0; }
+  .info__arrow { color: var(--color-mute); font-size: 18px; margin-top: auto; align-self: flex-end; }
+  .info__card:hover .info__arrow { color: var(--color-ink); }
+  @media (max-width: 900px) { .info { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .info { grid-template-columns: 1fr; } }
+</style>

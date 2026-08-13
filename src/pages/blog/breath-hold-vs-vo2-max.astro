@@ -1,0 +1,51 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'Breath-Hold Time vs. VO₂ Max — What the Numbers Actually Mean';
+const description = 'A long breath-hold and a high VO₂ max are both signs of aerobic fitness, but they measure different things.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2026-07-23',
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page prose">
+    <header class="page__head">
+      <p class="eyebrow"><a href="/blog" class="back-link">← Blog</a></p>
+      <h1 class="display-xl">{title}</h1>
+      <p class="lead">{description}</p>
+      <time class="pub-date mono">July 23, 2026</time>
+    </header>
+
+    <p>If you can hold your breath for 90 seconds, are you in good shape? Maybe. If you have a VO₂ max of 50 mL/kg/min, are you in good shape? Almost certainly. The two numbers often get lumped together as "aerobic fitness," but they come from different physiological systems.</p>
+
+    <h2>What VO₂ max measures</h2>
+    <p>VO₂ max is the maximum rate at which your body can consume oxygen during intense exercise. It's a measure of your engine's capacity — how much fuel (oxygen) your cardiovascular system can deliver to your muscles and how efficiently those muscles can use it. It's trained through high-intensity interval work, sustained aerobic effort, and anything that pushes your heart rate into the red zone for sustained periods.</p>
+
+    <h2>What breath-hold time measures</h2>
+    <p>Your breath-hold time is primarily a measure of <strong>CO₂ tolerance</strong>, not oxygen efficiency. The urge to breathe during a static hold comes from rising carbon dioxide in your blood, not from falling oxygen. A long breath-hold means your chemoreceptors are less sensitive to CO₂ — you can tolerate a higher concentration before the diaphragm starts contracting.</p>
+    <p>This is trained through CO₂ tables, relaxation techniques, and repeated exposure to the discomfort of hypercapnia. It has very little to do with how much oxygen your muscles can consume during a run.</p>
+
+    <h2>Where they overlap</h2>
+    <p>There is some correlation. A person with a high VO₂ max generally has a more efficient cardiovascular system, which can help with recovery between holds and with the relaxation that extends a hold. But elite freedivers are not always elite runners, and vice versa. The physiological adaptations are distinct.</p>
+
+    <h2>What this means for your test</h2>
+    <p>If your breath-hold times are short despite being aerobically fit, don't worry — you're normal. Your CO₂ tolerance hasn't been trained because nothing in running or cycling specifically trains it. Add 5 minutes of CO₂ table work twice a week and watch your numbers rise independently of your running times.</p>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 700px; }
+  .page__head { margin-bottom: 28px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .back-link { color: var(--color-link); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .pub-date { font-size: 13px; color: var(--color-mute); }
+  .prose p { font-size: 15.5px; line-height: 1.75; }
+  .prose h2 { margin-top: 36px; margin-bottom: 12px; }
+</style>

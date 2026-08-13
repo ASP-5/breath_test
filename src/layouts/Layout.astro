@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  jsonld?: Record<string, any> | Record<string, any>[];
+}
+
+const site = 'https://breathtest.com';
+const {
+  title = 'Breath Test — Measure how long you can hold your breath',
+  description = 'A free, private breath-hold test. Time your full-lung and empty-lung holds, get an age-adjusted rating, and track your CO₂ tolerance over time. Runs entirely in your browser.',
+  path = Astro.url.pathname,
+  jsonld,
+} = Astro.props;
+
+const canonical = site + (path === '/' ? '' : path.replace(/\/$/, ''));
+const ogImage = site + '/og-image.png';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Breath Test" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonld && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+    )}
+
+    <!-- Privacy-respecting, cookieless analytics (Plausible) -->
+    <script defer data-domain="breathtest.com" src="https://plausible.io/js/script.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <style>
+      .skip-link {
+        position: absolute; left: 12px; top: -48px;
+        background: var(--color-ink); color: #fff;
+        padding: 10px 16px; border-radius: 8px; z-index: 100;
+        font-size: 14px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .skip-link { transition: top .15s ease; }
+      }
+      .skip-link:focus-visible { top: 12px; }
+    </style>
+  </body>
+</html>

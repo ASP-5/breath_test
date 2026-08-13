@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'Static Apnea World Records — 2026 Update';
+const description = 'The current world records in static apnea, how record holders train, and what a 6-minute hold actually feels like.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2026-07-23',
+};
+---
+
+<Layout title={title} description={description} jsonld={jsonld}>
+  <article class="container page prose">
+    <header class="page__head">
+      <p class="eyebrow"><a href="/blog" class="back-link">← Blog</a></p>
+      <h1 class="display-xl">{title}</h1>
+      <p class="lead">{description}</p>
+      <time class="pub-date mono">July 23, 2026</time>
+    </header>
+
+    <p>Static apnea — lying face-down in water while holding your breath — is the purest test of breath-hold ability. No movement, no equipment, no variables except your body's ability to tolerate CO₂ and oxygen depletion.</p>
+
+    <h2>Current records</h2>
+    <p>As of 2026, the recognized static apnea world records under AIDA International are:</p>
+    <ul>
+      <li><strong>Men:</strong> 11 min 35 sec — Stéphane Mifsud (France, 2009)</li>
+      <li><strong>Women:</strong> 9 min 02 sec — Natalia Molchanova (Russia, 2013)</li>
+    </ul>
+    <p>These records are set in a pool with a dedicated safety team. They represent the absolute ceiling of human CO₂ tolerance and relaxation under extreme physiological stress.</p>
+
+    <h2>How they train</h2>
+    <p>Record-holders train CO₂ tolerance through structured tables — repeated breath-holds with progressively shorter recovery periods. They also train O₂ tolerance through hypoxic tables — maximal holds with long recoveries. But the most important factor is relaxation. A heart rate spike from anxiety can consume 20–30% of your available oxygen budget in seconds.</p>
+
+    <h2>What it feels like</h2>
+    <p>At 3–4 minutes, most trained athletes feel strong diaphragm contractions. At 5–6 minutes, the contractions intensify and the urge to breathe becomes a full-body experience. Beyond 7 minutes, the mind enters a detached state — some athletes report euphoria, others describe it as purely mechanical endurance. The final 30 seconds before a record are described as "swimming toward a wall you can't see."</p>
+
+    <h2>A realistic goal</h2>
+    <p>For context, an untrained healthy adult typically hits their first contraction around 20–30 seconds. With 4–6 weeks of consistent CO₂ table practice, most people can double their hold time. Reaching 3 minutes is an excellent goal for a dedicated amateur. Beyond that, the training commitment increases sharply.</p>
+  </article>
+</Layout>
+
+<style>
+  .page { padding-block: 64px 96px; max-width: 700px; }
+  .page__head { margin-bottom: 28px; }
+  .page__head .eyebrow { margin-bottom: 14px; }
+  .page__head .lead { margin-top: 18px; }
+  .back-link { color: var(--color-link); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .pub-date { font-size: 13px; color: var(--color-mute); }
+  .prose p { font-size: 15.5px; line-height: 1.75; }
+  .prose h2 { margin-top: 36px; margin-bottom: 12px; }
+  .prose ul { padding-left: 20px; font-size: 15.5px; line-height: 1.75; }
+</style>

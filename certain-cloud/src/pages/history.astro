@@ -222,13 +222,15 @@ const tabs = [
   .panel { display: flex; flex-direction: column; gap: 16px; }
   .panel__chart { padding: 24px; }
   .panel__list { padding: 24px; }
+  .panel__list .eyebrow { margin-bottom: 14px; }
   .panel__note { color: var(--color-mute); font-size: 12.5px; }
 
   .chart svg { display: block; width: 100%; height: auto; }
   .chart__empty { color: var(--color-mute); font-size: 14px; padding: 40px 0; text-align: center; }
-  .list table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  .list th { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 8px; }
-  .list td { padding: 8px; border-bottom: 1px solid var(--color-hairline); font-variant-numeric: tabular-nums; color: var(--color-body); }
+  :global(.list table) { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  :global(.list th) { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 8px 0; white-space: nowrap; }
+  :global(.list th:not(:first-child)), :global(.list td:not(:first-child)) { padding-left: 32px; }
+  :global(.list td) { padding: 10px 0; border-bottom: 1px solid var(--color-hairline); font-variant-numeric: tabular-nums; color: var(--color-body); vertical-align: top; }
   .list__empty { color: var(--color-mute); font-size: 13.5px; }
 
   .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 48px 24px; margin-top: 24px; }

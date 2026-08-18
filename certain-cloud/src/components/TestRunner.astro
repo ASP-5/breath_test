@@ -9,15 +9,37 @@ import Safety from './Safety.astro';
 import { PROTOCOLS, PROTOCOL_LIST, SCREENING, type Protocol } from '../data/standards';
 
 const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
+
+const ICONS: Record<Protocol, string> = {
+  bolt: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z M9 12l2 2 4-4',
+  hold: 'M12 13V7 M12 21a9 9 0 1 1 9-9 M12 3a9 9 0 0 1 9 9',
+  rate: 'M3 12c2 0 2-6 4-6s2 10 4 10 2-6 4-6 2 4 2 4 M21 12h1',
+};
+const STEPS = ['Choose', 'Safety', 'Test', 'Result'];
 ---
 
 <div class="tool" id="tool">
+  <!-- Step progress -->
+  <div class="stepper" aria-label="Progress">
+    {STEPS.map((s, i) => (
+      <span class="stepper__step" data-step={i + 1}>
+        <span class="stepper__num mono">{i + 1}</span>
+        <span class="stepper__label">{s}</span>
+      </span>
+    ))}
+  </div>
+
   <!-- Step 1 — chooser -->
   <section class="chooser" id="screenChooser">
     <p class="eyebrow">Choose a test</p>
     <div class="chooser__grid">
       {protocols.map((p) => (
         <button class="card-soft chooser__card" type="button" data-choose={p.id} aria-label={`Start the ${p.name}`}>
+          <span class="chooser__icon" style={`background:${p.soft}; --icon-c:${p.color}`}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d={ICONS[p.id]} stroke="var(--icon-c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
           <span class="chip"><span class="dot" style="background:{p.color}"></span>{p.short}</span>
           <h2 class="display-sm chooser__title">{p.name}</h2>
           <p class="chooser__body">{p.measures}</p>
@@ -31,43 +53,26 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
     </p>
   </section>
 
-  <!-- Step 2 — screening -->
+  <!-- Step 2 — safety check -->
   <section class="screen" id="screenScreening" hidden>
     <p class="eyebrow">Safety check</p>
-    <h2 class="display-lg">A few quick questions.</h2>
-    <div class="scr">
-      {SCREENING.map((q, i) => (
-        <div class="card-soft scr__q">
-          <p class="scr__text">{q}</p>
-          <div class="scr__opts" role="radiogroup" aria-label={q}>
-            <label class="scr__opt"><input type="radio" name={`scr${i}`} value="no" />No</label>
-            <label class="scr__opt"><input type="radio" name={`scr${i}`} value="yes" />Yes</label>
-          </div>
-        </div>
-      ))}
-    </div>
-    <p class="scr__hint">Answer honestly — your safety comes before the test.</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" id="scrNext" type="button">Continue</button>
-    </div>
-  </section>
-
-  <!-- Step 2b — blocked by a red flag -->
-  <section class="screen" id="screenBlocked" hidden>
-    <div class="card-soft blocked">
-      <h2 class="display-md">Please pause here.</h2>
-      <p class="blocked__body">
-        One or more of your answers suggests breath-hold testing may be risky for you.
-        Please consult a qualified healthcare professional first.
+    <h2 class="display-lg">Read this before you start.</h2>
+    <div class="scr card-soft">
+      <p class="scr__lead">Do not run these tests if any of the following apply to you:</p>
+      <ul class="scr__list">
+        {SCREENING.map((q) => <li>{q}</li>)}
+      </ul>
+      <p class="scr__note">
+        Hold only until your first urge to breathe — never to the point of strain or blackout.
+        If you feel unwell, stop immediately.
       </p>
       <label class="scr__consent">
-        <input type="checkbox" id="consent" />
-        I understand the risk and want to continue anyway.
+        <input type="checkbox" id="scrAgree" />
+        I have read and understood the warnings above and accept the risks.
       </label>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="blockedBack" type="button">Back to questions</button>
-        <button class="btn btn-secondary" id="blockedGo" type="button" disabled>Continue anyway</button>
-      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="scrNext" type="button" disabled>I agree — continue</button>
     </div>
   </section>
 
@@ -138,6 +143,13 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
         <span class="result__val tnum" id="resValue">–</span>
         <span class="result__label" id="resUnit"></span>
       </div>
+      <div class="gauge" id="gauge" aria-hidden="true">
+        <div class="gauge__track">
+          <div class="gauge__fill" id="gaugeFill"></div>
+          <span class="gauge__mark" id="gaugeMark"></span>
+        </div>
+        <div class="gauge__scale mono"><span id="gaugeMin">0</span><span id="gaugeMax">60</span></div>
+      </div>
       <div class="result__band">
         <span class="result__band-pill" id="resBand"></span>
         <p class="result__note" id="resNote"></p>
@@ -167,6 +179,22 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
 <style>
   .tool { display: flex; flex-direction: column; gap: 20px; }
 
+  /* stepper */
+  .stepper { display: flex; gap: 8px; }
+  .stepper__step { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--color-canvas-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); color: var(--color-mute); font-size: 13px; }
+  .stepper__num { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--color-canvas); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+  .stepper__step.is-active { color: var(--color-ink); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.14); }
+  .stepper__step.is-active .stepper__num { background: var(--color-ink); color: #fff; }
+  .stepper__step.is-done { color: var(--color-ink); }
+  .stepper__step.is-done .stepper__num { background: var(--color-link); color: #fff; box-shadow: none; }
+  @media (max-width: 520px) { .stepper__label { display: none; } }
+
+  /* chooser */
+  .chooser__icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+
   /* chooser */
   .chooser__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
   .chooser__card { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 22px; cursor: pointer; transition: box-shadow .15s ease, transform .12s ease; border: 1px solid transparent; }
@@ -185,18 +213,13 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
   .btn-row .btn-primary { margin-left: auto; }
 
   /* screening */
-  .scr { display: grid; gap: 12px; }
-  .scr__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; flex-wrap: wrap; }
-  .scr__text { font-size: 15px; font-weight: 500; color: var(--color-ink); margin: 0; }
-  .scr__opts { display: flex; gap: 8px; }
-  .scr__opt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-body); cursor: pointer; }
-  .scr__hint { color: var(--color-mute); font-size: 13px; }
-
-  /* blocked */
-  .blocked { padding: 28px; }
-  .blocked__body { color: var(--color-body); font-size: 15px; line-height: 1.6; }
-  .scr__consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--color-body); margin: 16px 0 4px; line-height: 1.5; }
-  .scr__consent input { margin-top: 3px; }
+  .scr { display: grid; gap: 14px; padding: 28px; }
+  .scr__lead { font-size: 15px; font-weight: 600; color: var(--color-ink); margin: 0; }
+  .scr__list { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+  .scr__list li { color: var(--color-body); font-size: 14.5px; line-height: 1.5; }
+  .scr__note { color: var(--color-body); font-size: 13.5px; line-height: 1.55; margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: #fff6f6; box-shadow: inset 0 0 0 1px #f7d4d6; }
+  .scr__consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; font-weight: 500; color: var(--color-ink); margin: 6px 0 0; line-height: 1.5; cursor: pointer; }
+  .scr__consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--color-ink); flex: none; }
 
   /* instructions */
   .inst { padding: 24px 28px; }
@@ -250,15 +273,23 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
   .result__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .result__date { color: var(--color-mute); font-size: 12.5px; }
   .result__score { display: flex; align-items: baseline; gap: 8px; margin: 20px 0 14px; }
-  .result__val { font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .result__val { font-size: 72px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
   .result__label { color: var(--color-mute); font-size: 18px; }
-  .result__band-pill { display: inline-block; font-weight: 600; font-size: 15px; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--color-canvas-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07); }
-  .result__note { color: var(--color-body); font-size: 14.5px; line-height: 1.6; margin: 12px 0 0; }
-  .result__table { margin-top: 24px; }
-  .result__table table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  .result__table th { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 8px; }
-  .result__table td { padding: 8px; border-bottom: 1px solid var(--color-hairline); color: var(--color-body); }
-  .result__table tr.is-current td { background: var(--color-canvas-soft); font-weight: 600; color: var(--color-ink); }
+
+  /* gauge */
+  .gauge { margin: 4px 0 16px; }
+  .gauge__track { position: relative; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #e8f3ec, #f3f7df, #fbf0d2, #f8dcdc); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07); }
+  .gauge__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; opacity: 0.85; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .gauge__mark { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35); transform: translate(-50%, -50%); transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .gauge__scale { display: flex; justify-content: space-between; margin-top: 6px; color: var(--color-mute); font-size: 11.5px; }
+  .result__band-pill { display: inline-block; font-weight: 700; font-size: 17px; padding: 8px 18px; border-radius: var(--radius-pill); background: var(--color-canvas-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07); }
+  .result__note { display: flex; gap: 12px; align-items: flex-start; color: var(--color-body); font-size: 18px; line-height: 1.65; margin: 14px 0 0; }
+  .result__table { margin-top: 26px; }
+  .result__table .eyebrow { font-size: 14px; }
+  .result__table table { width: 100%; border-collapse: collapse; font-size: 16px; margin-top: 10px; }
+  .result__table th { text-align: left; color: var(--color-body); font-weight: 600; border-bottom: 1px solid var(--color-hairline-strong); padding: 12px; }
+  .result__table td { padding: 12px; border-bottom: 1px solid var(--color-hairline); color: var(--color-body); }
+  .result__table tr.is-current td { background: var(--color-canvas-soft); font-weight: 700; color: var(--color-ink); }
   .result__retest { margin-top: 18px; font-size: 13.5px; color: var(--color-body); }
   .result__retest strong { color: var(--color-ink); }
   .result__safety { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: #fff6f6; box-shadow: inset 0 0 0 1px #f7d4d6; color: var(--color-body); font-size: 13.5px; line-height: 1.5; }
@@ -289,30 +320,28 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const screens: Record<string, HTMLElement> = {};
-  for (const id of ['Chooser', 'Screening', 'Blocked', 'Instructions', 'Countdown', 'Run', 'Results']) screens[id] = $('screen' + id);
+  for (const id of ['Chooser', 'Screening', 'Instructions', 'Countdown', 'Run', 'Results']) screens[id] = $('screen' + id);
 
-  function show(id: string) { for (const k in screens) screens[k].hidden = k !== id; }
+  function show(id: string) { for (const k in screens) screens[k].hidden = k !== id; setStep(id); }
+
+  function setStep(id: string) {
+    const map: Record<string, number> = {
+      Chooser: 1, Screening: 2, Instructions: 3, Countdown: 3, Run: 3, Results: 4,
+    };
+    const active = map[id] || 1;
+    document.querySelectorAll<HTMLElement>('.stepper__step').forEach((el, i) => {
+      el.classList.toggle('is-active', i + 1 === active);
+      el.classList.toggle('is-done', i + 1 < active);
+    });
+  }
 
   let current: Protocol = 'bolt';
 
   /* ---------- screening ---------- */
-  const consent = $('consent') as HTMLInputElement;
-  const blockedGo = $('blockedGo') as HTMLButtonElement;
-  consent?.addEventListener('change', () => { if (blockedGo) blockedGo.disabled = !consent.checked; });
-
-  $('scrNext').addEventListener('click', () => {
-    let anyYes = false, allAnswered = true;
-    for (let i = 0; i < SCREENING.length; i++) {
-      const sel = document.querySelector<HTMLInputElement>(`input[name="scr${i}"]:checked`);
-      if (!sel) { allAnswered = false; break; }
-      if (sel.value === 'yes') anyYes = true;
-    }
-    if (!allAnswered) { alert('Please answer all four questions first.'); return; }
-    if (anyYes) { show('Blocked'); return; }
-    beginInstructions();
-  });
-  $('blockedBack').addEventListener('click', () => show('Screening'));
-  $('blockedGo').addEventListener('click', () => beginInstructions());
+  const scrAgree = $('scrAgree') as HTMLInputElement;
+  const scrNext = $('scrNext') as HTMLButtonElement;
+  scrAgree.addEventListener('change', () => { scrNext.disabled = !scrAgree.checked; });
+  scrNext.addEventListener('click', () => { if (scrAgree.checked) beginInstructions(); });
 
   /* ---------- instructions ---------- */
   function beginInstructions() {
@@ -481,10 +510,24 @@ const protocols = PROTOCOL_LIST.map((id) => PROTOCOLS[id]);
     $('resValue').textContent = p === 'rate' ? String(value) : fmtTime(value);
     $('resBand').textContent = band.label;
     $('resBand').style.background = def.soft;
+    $('resBand').style.color = 'var(--color-ink)';
     $('resNote').textContent = band.note;
     $('resRetest').textContent = def.retest;
     $('resSafety').textContent = def.warning;
 
+    /* gauge: position value within the full reference range */
+    const topMax = def.bands[def.bands.length - 1].max ?? Math.max(value * 1.4, def.bands[def.bands.length - 2]?.max ?? value * 1.4);
+    const range = topMax;
+    const pct = Math.max(0, Math.min(100, (value / range) * 100));
+    const fill = $('gaugeFill');
+    fill.style.width = pct + '%';
+    fill.style.background = def.color;
+    $('gaugeMark').style.left = `calc(${pct}% - 8px)`;
+    $('gaugeMark').style.background = def.color;
+    $('gaugeMin').textContent = '0';
+    $('gaugeMax').textContent = p === 'rate' ? String(Math.ceil(range)) : fmtTime(range);
+
+    /* band table */
     const tbl = $('resTable'); tbl.innerHTML = '';
     const head = document.createElement('tr');
     for (const h of ['Score', 'Rating']) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
